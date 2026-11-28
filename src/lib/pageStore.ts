@@ -1,53 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import { isSupabaseConfigured, supabase } from './supabase'
+import { staticPages } from '../content/staticPages'
 import type { ManagedPage } from '../types.page'
 
-export const defaultPages: ManagedPage[] = [
-  {
-    slug: 'about',
-    title: 'About Us',
-    intro: 'Pakistan Jobs Portal is an independent information platform dedicated to career opportunities across Pakistan. We curate verified public notices from official sources and present them in a clean, searchable, and easy-to-use format.',
-    list: ['Independent job information service', 'Responsible editorial checks', 'Focus on public, active, and legitimate hiring opportunities'],
-    updatedAt: '2026-01-01',
-  },
-  {
-    slug: 'contact',
-    title: 'Contact Us',
-    intro: 'We welcome queries, corrections, and partnership opportunities related to job information, admissions, and career content.',
-    list: ['Support: Monday to Friday, 9:00 AM to 5:00 PM', 'Response time is usually within 2 business days'],
-    actionLabel: 'Open contact form',
-    actionHref: 'https://docs.google.com/forms/d/e/1FAIpQLSdWBN6fBO-RPoO77wrMtMYrpBb6OtYwVG8oQQd91CsMYxLEZg/viewform?usp=header',
-    updatedAt: '2026-01-01',
-  },
-  {
-    slug: 'disclaimer',
-    title: 'Disclaimer',
-    intro: 'We are an independent job information and updates website. We are not affiliated with any government department, recruitment agency, or official hiring authority. Job information is collected from publicly available announcements and official sources. Applicants should verify all details through the relevant official department before applying. We do not recruit candidates or guarantee employment.',
-    list: ['Always verify deadlines and requirements through official channels', 'We do not accept recruitment fees from applicants', 'We provide information, not hiring services'],
-    updatedAt: '2026-01-01',
-  },
-  {
-    slug: 'privacy-policy',
-    title: 'Privacy Policy',
-    intro: 'This portal respects user privacy and uses data responsibly to provide a better job discovery experience.',
-    list: ['We do not sell personal data to third parties', 'Analytics may be used to improve site performance and content quality', 'Admin access remains restricted to authorized users'],
-    updatedAt: '2026-01-01',
-  },
-  {
-    slug: 'terms',
-    title: 'Terms & Conditions',
-    intro: 'Use of this website is subject to compliance with local laws and responsible browsing practices.',
-    list: ['Do not misuse data or attempt unauthorized access', 'Information is provided as-is for public guidance', 'Users must verify official announcements before applying'],
-    updatedAt: '2026-01-01',
-  },
-  {
-    slug: 'editorial-policy',
-    title: 'Editorial Policy',
-    intro: 'Our editorial process is focused on accuracy, public-source transparency, and responsible job listing practices.',
-    list: ['Only include published and current opportunities', 'Avoid fake or misleading job claims', 'Review and update listings when official notices change'],
-    updatedAt: '2026-01-01',
-  },
-]
+export const defaultPages: ManagedPage[] = staticPages
 
 const listeners = new Set<() => void>()
 let pageSnapshot = defaultPages

@@ -1,38 +1,35 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { JobCard } from '../components/JobCard'
-import { useCategories } from '../lib/categoryStore'
+import { PageLoading } from '../components/PageLoading'
+import { categoryPath } from '../lib/categoryPath'
+import { useCategories, useCategoriesLoaded } from '../lib/categoryStore'
 import { isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs } from '../lib/jobStore'
 import { sortByNewest } from '../lib/sortByNewest'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
 import { usePageMeta } from '../lib/usePageMeta'
+import { NotFoundPage } from './NotFoundPage'
 
-interface CategoryPageProps {
-  categoryKey?: string
-}
-
-export function CategoryPage({ categoryKey }: CategoryPageProps) {
+export function CategoryPage() {
   const params = useParams()
-  const categorySlug = categoryKey ?? params.slug ?? ''
+  const { pathname } = useLocation()
   const categories = useCategories()
+  const categoriesLoaded = useCategoriesLoaded()
   const jobs = useJobs()
-  const category = categories.find((item) => item.slug === categorySlug)
-  const publicJobs = sortByNewest(jobs.filter((job) => !isJobUnavailable(job) && job.category === categorySlug))
+  const currentPath = pathname.replace(/\/+$/, '') || '/'
+  const category = categories.find((item) => item.slug === params.slug || categoryPath(item.slug) === currentPath)
+  const publicJobs = category ? sortByNewest(jobs.filter((job) => !isJobUnavailable(job) && job.category === category.slug)) : []
 
   usePageMeta({
     title: `${category?.name ?? 'Jobs'} in Pakistan | PakJobInfo`,
     description: category
       ? `Browse the latest ${category.name.toLowerCase()} in Pakistan. Check job requirements, locations, vacancies, deadlines and official application links.`
       : 'Browse current government and private job opportunities across Pakistan.',
+    robots: category || !categoriesLoaded ? 'index,follow' : 'noindex,follow',
   })
 
-  if (!category) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <p className="text-xl font-semibold text-slate-900">Category not found.</p>
-      </div>
-    )
-  }
+  if (!category) return categoriesLoaded ? <NotFoundPage /> : <PageLoading />
+
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

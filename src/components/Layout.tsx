@@ -1,8 +1,9 @@
-import { ChevronDown, ExternalLink, LayoutDashboard, Menu, ShieldCheck } from 'lucide-react'
+import { ChevronDown, ExternalLink, LayoutDashboard, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import brandLogo from '../assets/logo/logo2-optimized.png'
 import { ContentLinksList } from './ContentLinksList'
+import { categoryPath } from '../lib/categoryPath'
 import { useCategories } from '../lib/categoryStore'
 import { useFooterLinks } from '../lib/footerLinkStore'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
@@ -19,21 +20,6 @@ const primaryLinks = [
   { label: 'Disclaimer', to: '/disclaimer' },
 ]
 
-const legacyCategoryPaths: Record<string, string> = {
-  government: '/government',
-  private: '/private',
-  internship: '/internship',
-  apprenticeship: '/apprenticeship',
-  police: '/police',
-  banking: '/banking',
-  teaching: '/teaching',
-  healthcare: '/healthcare',
-  engineering: '/engineering',
-  it: '/it',
-  other: '/other',
-}
-
-const categoryPath = (slug: string) => legacyCategoryPaths[slug] ?? `/category/${slug}`
 
 const socialColors: Record<string, string> = {
   instagram: 'E4405F',
@@ -142,13 +128,6 @@ export function Layout() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 xl:flex">
-            <Link to="/admin" className="inline-flex items-center gap-2 rounded-full bg-[#f7d154] px-4 py-2 text-sm font-semibold text-[#013d2d] hover:bg-[#f3c93a]">
-              <ShieldCheck className="h-4 w-4" />
-              Admin Login
-            </Link>
-          </div>
-
           <button type="button" className="rounded-xl border border-white/20 bg-white/5 p-2 xl:hidden" onClick={() => setMobileOpen((value) => !value)} aria-label="Toggle menu" aria-expanded={mobileOpen}>
             <Menu className="h-5 w-5" />
           </button>
@@ -191,10 +170,6 @@ export function Layout() {
                   {item.label}
                 </NavLink>
               ))}
-              <Link to="/admin" onClick={() => setMobileOpen(false)} className="mt-1 inline-flex items-center gap-2 rounded-xl bg-[#f7d154] px-3 py-2.5 text-sm font-semibold text-[#013d2d]">
-                <ShieldCheck className="h-4 w-4" />
-                Admin Login
-              </Link>
             </div>
           </div>
         )}
@@ -205,7 +180,7 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {!isAdminRoute && (
+      {!isAdminRoute && sponsors.length > 0 && (
         <section aria-labelledby="sponsors-heading" className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="border-t border-emerald-900/10 py-10">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -213,10 +188,8 @@ export function Layout() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#005b3f]">Partner with PakJobInfo</p>
                 <h2 id="sponsors-heading" className="mt-2 text-2xl font-black text-slate-900">Sponsored</h2>
               </div>
-              {!sponsors.length && <Link to="/contact" className="text-sm font-semibold text-[#005b3f] hover:underline">Want to advertise here?</Link>}
             </div>
-            {sponsors.length ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {sponsors.map((sponsor) => (
                   <article key={sponsor.id} className="sponsor-color-ring flex h-full flex-col gap-4 rounded-2xl border border-transparent bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
                     <a href={sponsor.destinationUrl} target="_blank" rel="sponsored noopener noreferrer" className="group flex min-w-0 items-center gap-4">
@@ -244,11 +217,6 @@ export function Layout() {
                   </article>
                 ))}
               </div>
-            ) : (
-              <Link to="/contact" className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-emerald-800/25 bg-emerald-50/60 px-5 py-6 text-center text-sm text-slate-600 transition hover:border-emerald-800/45 hover:bg-emerald-50">
-                <span><span className="font-semibold text-[#013d2d]">Want to be featured here?</span> Contact us about sponsored placements.</span>
-              </Link>
-            )}
           </div>
         </section>
       )}

@@ -2,13 +2,16 @@ import { ArrowLeft, CalendarDays, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentLinksList } from '../components/ContentLinksList'
 import { ShareButton } from '../components/ShareButton'
-import { useBlogs } from '../lib/blogStore'
+import { useBlogs, useBlogsLoaded } from '../lib/blogStore'
+import { PageLoading } from '../components/PageLoading'
+import { NotFoundPage } from './NotFoundPage'
 import { plainTextFromRichText, sanitizeRichText } from '../lib/sanitizeRichText'
 import { usePageMeta } from '../lib/usePageMeta'
 
 export function BlogDetailPage() {
   const { slug } = useParams()
   const blogs = useBlogs()
+  const blogsLoaded = useBlogsLoaded()
   const article = blogs.find((item) => item.slug === slug && item.status === 'Published')
   const relatedArticles = article
     ? blogs.filter((item) => item.status === 'Published' && item.id !== article.id && article.relatedArticleIds?.includes(item.id)).slice(0, 3)
@@ -19,17 +22,10 @@ export function BlogDetailPage() {
     description: article ? plainTextFromRichText(article.excerpt) : 'Career guides and information from PakJobInfo.',
     image: article?.thumbnailUrl,
     type: 'article',
-    robots: article ? 'index,follow' : 'noindex,follow',
+    robots: article || !blogsLoaded ? 'index,follow' : 'noindex,follow',
   })
 
-  if (!article) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-black text-slate-900">Article not found</h1>
-        <Link to="/blogs" className="mt-5 inline-flex items-center gap-2 font-semibold text-[#005b3f]"><ArrowLeft className="h-4 w-4" /> Back to articles</Link>
-      </div>
-    )
-  }
+  if (!article) return blogsLoaded ? <NotFoundPage /> : <PageLoading label="Loading article…" />
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">

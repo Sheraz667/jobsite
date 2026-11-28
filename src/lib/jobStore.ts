@@ -20,6 +20,7 @@ function readStoredJobs(): Job[] {
 }
 
 let jobsSnapshot = isSupabaseConfigured ? [] : readStoredJobs()
+let jobsLoaded = !isSupabaseConfigured
 
 function fromDatabaseRow(row: Record<string, unknown>): Job {
   const category = String(row.category_slug ?? 'other') as Job['category']
@@ -131,6 +132,10 @@ export function useJobs() {
   return useSyncExternalStore(subscribeToJobs, getJobsSnapshot, () => isSupabaseConfigured ? [] : seedJobs)
 }
 
+export function useJobsLoaded() {
+  return useSyncExternalStore(subscribeToJobs, () => jobsLoaded, () => !isSupabaseConfigured)
+}
+
 export async function saveJobs(update: Job[] | ((current: Job[]) => Job[])) {
   const previous = jobsSnapshot
   const nextJobs = typeof update === 'function' ? update(previous) : update
@@ -164,8 +169,10 @@ export async function saveJobs(update: Job[] | ((current: Job[]) => Job[])) {
 export async function reloadJobs() {
   if (!isSupabaseConfigured) return
   const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false })
+  jobsLoaded = true
   if (error) {
     console.error('Job load failed:', error.message)
+    notify()
     return
   }
   jobsSnapshot = (data ?? []).map((row) => fromDatabaseRow(row as Record<string, unknown>))

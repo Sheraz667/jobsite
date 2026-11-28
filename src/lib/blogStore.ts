@@ -18,6 +18,7 @@ function readStoredBlogs(): BlogArticle[] {
 }
 
 let blogSnapshot: BlogArticle[] = isSupabaseConfigured ? [] : readStoredBlogs()
+let blogsLoaded = !isSupabaseConfigured
 
 function notify() {
   listeners.forEach((listener) => listener())
@@ -41,8 +42,10 @@ if (isSupabaseConfigured) {
 export async function reloadBlogs() {
   if (!isSupabaseConfigured) return
   const { data, error } = await supabase.from('blogs').select('*').order('created_at', { ascending: false })
+  blogsLoaded = true
   if (error) {
     console.error('Blog load failed:', error.message)
+    notify()
     return
   }
   blogSnapshot = (data ?? []).map((row) => ({
@@ -72,6 +75,17 @@ export function useBlogs() {
     },
     () => blogSnapshot,
     () => [],
+  )
+}
+
+export function useBlogsLoaded() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => blogsLoaded,
+    () => !isSupabaseConfigured,
   )
 }
 

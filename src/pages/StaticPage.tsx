@@ -18,7 +18,7 @@ export function StaticPage({ slug }: StaticPageProps) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Pakistan Jobs Portal</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">PakJobInfo</p>
         <h1 className="mt-3 text-3xl font-black text-slate-900">{title}</h1>
         <div className="rich-article mt-4 text-lg leading-8 text-slate-700" dangerouslySetInnerHTML={{ __html: sanitizeRichText(intro) }} />
 
@@ -40,6 +40,8 @@ export function StaticPage({ slug }: StaticPageProps) {
             {actionLabel}
           </a>
         )}
+
+        {page?.updatedAt && <p className="mt-8 border-t border-slate-100 pt-4 text-sm text-slate-500">Last updated: {page.updatedAt}</p>}
       </div>
     </div>
   )

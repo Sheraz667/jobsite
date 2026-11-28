@@ -18,6 +18,7 @@ function readStoredCategories(): CategoryDefinition[] {
 }
 
 let categorySnapshot = isSupabaseConfigured ? [] : readStoredCategories()
+let categoriesLoaded = !isSupabaseConfigured
 
 function notify() {
   listeners.forEach((listener) => listener())
@@ -45,6 +46,17 @@ export function useCategories() {
   )
 }
 
+export function useCategoriesLoaded() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => categoriesLoaded,
+    () => !isSupabaseConfigured,
+  )
+}
+
 export function getCategoriesSnapshot() {
   return categorySnapshot
 }
@@ -52,8 +64,10 @@ export function getCategoriesSnapshot() {
 export async function reloadCategories() {
   if (!isSupabaseConfigured) return
   const { data, error } = await supabase.from('categories').select('id, slug, name, description').order('name')
+  categoriesLoaded = true
   if (error) {
     console.error('Category load failed:', error.message)
+    notify()
     return
   }
   categorySnapshot = (data ?? []).map((row, index) => ({

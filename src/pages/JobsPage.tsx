@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { pakistanProvinces } from '../lib/provinces'
 import { JobCard } from '../components/JobCard'
 import { useCategories } from '../lib/categoryStore'
 import { isJobUnavailable } from '../lib/jobDeadline'
@@ -13,9 +15,10 @@ export function JobsPage() {
     title: 'Latest Government & Private Jobs in Pakistan | PakJobInfo',
     description: 'Search new government jobs, private jobs and internships in Pakistan. Check eligibility, locations, vacancies, deadlines and official application links.',
   })
-  const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('All')
-  const [selectedProvince, setSelectedProvince] = useState('All')
+  const [searchParams] = useSearchParams()
+  const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
+  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') ?? 'All')
+  const [selectedProvince, setSelectedProvince] = useState(() => searchParams.get('province') ?? 'All')
 
   const filteredJobs = useMemo(() => {
     return sortByNewest(jobs.filter((job) => !isJobUnavailable(job)).filter((job) => {
@@ -54,10 +57,7 @@ export function JobsPage() {
             <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Province</span>
             <select value={selectedProvince} onChange={(event) => setSelectedProvince(event.target.value)} className="w-full bg-transparent text-slate-800 outline-none">
               <option>All</option>
-              <option>Punjab</option>
-              <option>Sindh</option>
-              <option>Khyber Pakhtunkhwa</option>
-              <option>Islamabad Capital Territory</option>
+              {pakistanProvinces.map((province) => <option key={province}>{province}</option>)}
             </select>
           </label>
         </div>

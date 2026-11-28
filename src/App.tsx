@@ -22,20 +22,6 @@ function PageSuspense({ children }: { children: ReactNode }) {
   )
 }
 
-const categoryRoutes = [
-  { path: '/government', key: 'government' },
-  { path: '/private', key: 'private' },
-  { path: '/internship', key: 'internship' },
-  { path: '/apprenticeship', key: 'apprenticeship' },
-  { path: '/police', key: 'police' },
-  { path: '/banking', key: 'banking' },
-  { path: '/teaching', key: 'teaching' },
-  { path: '/healthcare', key: 'healthcare' },
-  { path: '/engineering', key: 'engineering' },
-  { path: '/it', key: 'it' },
-  { path: '/other', key: 'other' },
-] as const
-
 function App() {
   return (
     <BrowserRouter>
@@ -55,14 +41,9 @@ function App() {
           <Route path="admissions" element={<PageSuspense><AcademicUpdatesPage kind="admissions" /></PageSuspense>} />
           <Route path="results" element={<PageSuspense><AcademicUpdatesPage kind="results" /></PageSuspense>} />
           <Route path="admin" element={<PageSuspense><AdminDashboardPage /></PageSuspense>} />
-          {categoryRoutes.map((route) => (
-            <Route
-              key={route.path}
-              path={route.path}
-              element={<PageSuspense><CategoryPage categoryKey={route.key} /></PageSuspense>}
-            />
-          ))}
           <Route path="category/:slug" element={<PageSuspense><CategoryPage /></PageSuspense>} />
+          {/* Short category URLs such as /government and /private; unknown paths render a noindex 404. */}
+          <Route path=":section" element={<PageSuspense><CategoryPage /></PageSuspense>} />
           <Route path="*" element={<PageSuspense><NotFoundPage /></PageSuspense>} />
         </Route>
       </Routes>

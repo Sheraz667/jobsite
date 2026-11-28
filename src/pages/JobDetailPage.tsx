@@ -4,13 +4,16 @@ import { ContentLinksList } from '../components/ContentLinksList'
 import { ShareButton } from '../components/ShareButton'
 import { useCategories } from '../lib/categoryStore'
 import { isJobDeadlinePassed, isJobUnavailable } from '../lib/jobDeadline'
-import { useJobs } from '../lib/jobStore'
+import { useJobs, useJobsLoaded } from '../lib/jobStore'
+import { PageLoading } from '../components/PageLoading'
+import { NotFoundPage } from './NotFoundPage'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
 import { usePageMeta } from '../lib/usePageMeta'
 
 export function JobDetailPage() {
   const { slug } = useParams()
   const jobs = useJobs()
+  const jobsLoaded = useJobsLoaded()
   const categories = useCategories()
   const job = jobs.find((item) => item.slug === slug)
   const categoryName = job ? categories.find((category) => category.slug === job.category)?.name ?? job.categoryLabel : ''
@@ -29,19 +32,10 @@ export function JobDetailPage() {
       : defaultJobDescription,
     image: job?.thumbnailUrl,
     type: 'article',
-    robots: job ? 'index,follow' : 'noindex,follow',
+    robots: job || !jobsLoaded ? 'index,follow' : 'noindex,follow',
   })
 
-  if (!job) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <p className="text-xl font-semibold text-slate-900">Job not found</p>
-        <Link to="/jobs" className="mt-4 inline-flex rounded-full bg-blue-700 px-5 py-2 text-sm font-semibold text-white">
-          Back to jobs
-        </Link>
-      </div>
-    )
-  }
+  if (!job) return jobsLoaded ? <NotFoundPage /> : <PageLoading label="Loading job…" />
 
   const hasLegacyDemoAdvertisement = job.advertisementUrl === '/pdfs/demo-job.pdf'
   const ageLimit = hasLegacyDemoAdvertisement && job.ageLimit === '18-40 years' ? '' : job.ageLimit.trim()
