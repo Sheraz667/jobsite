@@ -1,4 +1,5 @@
 import { AlignCenter, AlignLeft, AlignRight, Bold, Heading2, Heading3, Highlighter, Italic, Link2, List, ListOrdered, Underline } from 'lucide-react'
+import type { ClipboardEvent, ComponentType, MouseEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
 
@@ -9,7 +10,21 @@ interface RichTextEditorProps {
   allowLinks?: boolean
 }
 
-const toolbarButtonClass = 'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-[#f7d154] hover:bg-[#013d2d] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005b3f]'
+interface ToolbarAction {
+  label: string
+  icon: ComponentType<{ className?: string }>
+  action: () => void
+  // execCommand name used to show the button as active for the current selection.
+  stateCommand?: string
+}
+
+const toolbarButtonClass = 'inline-flex h-9 w-9 items-center justify-center rounded-lg border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005b3f]'
+const inactiveButtonClass = 'border-slate-200 bg-white text-slate-700 hover:border-[#f7d154] hover:bg-[#013d2d] hover:text-white'
+const activeButtonClass = 'border-[#013d2d] bg-[#013d2d] text-white'
+const trackedCommands = ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList']
+
+// Keeps the current selection inside the editor when a toolbar button is pressed.
+const keepEditorSelection = (event: MouseEvent) => event.preventDefault()
 
 export function RichTextEditor({ value, onChange, label = 'Rich text content', allowLinks = true }: RichTextEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null)
@@ -19,67 +34,102 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
   const [linkPanelOpen, setLinkPanelOpen] = useState(false)
   const [linkHref, setLinkHref] = useState('')
   const [linkError, setLinkError] = useState('')
+  const [activeCommands, setActiveCommands] = useState<string[]>([])
 
+  // Only write to the DOM when the value really changed from outside (loading or resetting a
+  // form). Rewriting innerHTML while typing would move the caret to the start of the editor.
   useEffect(() => {
     const editor = editorRef.current
     if (!editor) return
-    if (lastEmittedValueRef.current === value) {
-      lastEmittedValueRef.current = null
-      return
-    }
+    if (value === lastEmittedValueRef.current || value === editor.innerHTML) return
     const safeValue = sanitizeRichText(value)
-    if (editor.innerHTML !== safeValue) editor.innerHTML = safeValue
+    if (editor.innerHTML !== safeValue) {
+      editor.innerHTML = safeValue
+      savedRangeRef.current = null
+    }
   }, [value])
 
-  const emitChange = (nextValue: string) => {
-    lastEmittedValueRef.current = nextValue
-    onChange(nextValue)
-  }
-
-  const saveSelection = () => {
+  const selectionInsideEditor = () => {
     const editor = editorRef.current
     const selection = window.getSelection()
-    if (!editor || !selection?.rangeCount) return
-
+    if (!editor || !selection?.rangeCount) return null
     const range = selection.getRangeAt(0)
-    if (editor.contains(range.commonAncestorContainer)) {
+    return editor.contains(range.commonAncestorContainer) ? range : null
+  }
+
+  const refreshActiveCommands = () => {
+    setActiveCommands((current) => {
+      const next = trackedCommands.filter((command) => {
+        try {
+          return document.queryCommandState(command)
+        } catch {
+          return false
+        }
+      })
+      return next.length === current.length && next.every((command, index) => command === current[index]) ? current : next
+    })
+  }
+
+  // Remember the latest selection inside this editor however it was made (mouse released
+  // outside the box, keyboard, double-click, touch), so toolbar buttons act on the right text.
+  useEffect(() => {
+    const handleSelectionChange = () => {
+      const range = selectionInsideEditor()
+      if (!range) return
       savedRangeRef.current = range.cloneRange()
+      refreshActiveCommands()
     }
-  }
-
-  const restoreSelection = (editor: HTMLDivElement) => {
-    const range = savedRangeRef.current
-    const selection = window.getSelection()
-    if (!range || !selection || !editor.contains(range.commonAncestorContainer)) return
-
-    selection.removeAllRanges()
-    selection.addRange(range)
-  }
+    document.addEventListener('selectionchange', handleSelectionChange)
+    return () => document.removeEventListener('selectionchange', handleSelectionChange)
+  }, [])
 
   useEffect(() => {
     if (linkPanelOpen) linkInputRef.current?.focus({ preventScroll: true })
   }, [linkPanelOpen])
 
+  const emitChange = () => {
+    const editor = editorRef.current
+    if (!editor) return
+    const nextValue = editor.innerHTML
+    lastEmittedValueRef.current = nextValue
+    onChange(nextValue)
+  }
+
+  // Put the caret back only when focus has left the editor (for example after typing a link
+  // URL). If the selection is already inside the editor it is used as is.
+  const ensureEditorSelection = (editor: HTMLDivElement) => {
+    if (selectionInsideEditor()) return true
+    const range = savedRangeRef.current
+    const selection = window.getSelection()
+    if (!range || !selection || !editor.contains(range.commonAncestorContainer)) return false
+    editor.focus({ preventScroll: true })
+    selection.removeAllRanges()
+    selection.addRange(range)
+    return true
+  }
+
   const runCommand = (command: string, commandValue?: string) => {
     const editor = editorRef.current
     if (!editor) return
-
-    editor.focus({ preventScroll: true })
-    restoreSelection(editor)
+    if (!ensureEditorSelection(editor)) {
+      editor.focus({ preventScroll: true })
+      if (!selectionInsideEditor()) return
+    }
+    document.execCommand('styleWithCSS', false, 'false')
     document.execCommand(command, false, commandValue)
-    emitChange(editor.innerHTML)
-    saveSelection()
+    emitChange()
+    refreshActiveCommands()
   }
 
   const openLinkPanel = () => {
-    const selection = window.getSelection()
-    if (!selection || selection.isCollapsed) {
+    const range = selectionInsideEditor()
+    if (!range || range.collapsed) {
       setLinkError('Select the text for your link first.')
       setLinkPanelOpen(true)
       return
     }
 
-    savedRangeRef.current = selection.getRangeAt(0).cloneRange()
+    savedRangeRef.current = range.cloneRange()
     setLinkHref('')
     setLinkError('')
     setLinkPanelOpen(true)
@@ -93,45 +143,70 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
     }
 
     const editor = editorRef.current
-    const selection = window.getSelection()
-    if (!editor || !selection || !savedRangeRef.current || !editor.contains(savedRangeRef.current.commonAncestorContainer)) {
+    const range = savedRangeRef.current
+    if (!editor || !range || range.collapsed || !editor.contains(range.commonAncestorContainer)) {
       setLinkError('Select the link text in the article before inserting a link.')
       return
     }
 
-    editor.focus({ preventScroll: true })
-    selection.removeAllRanges()
-    selection.addRange(savedRangeRef.current)
+    ensureEditorSelection(editor)
     document.execCommand('createLink', false, trimmedHref)
-    emitChange(editor.innerHTML)
-    saveSelection()
+    emitChange()
     setLinkPanelOpen(false)
     setLinkError('')
   }
 
-  const toolbarActions = [
-    { label: 'Bold', icon: Bold, action: () => runCommand('bold') },
-    { label: 'Italic', icon: Italic, action: () => runCommand('italic') },
-    { label: 'Underline', icon: Underline, action: () => runCommand('underline') },
+  // Paste from Word, Google Docs or websites as clean formatting instead of their fonts,
+  // colours and sizes.
+  const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
+    const html = event.clipboardData.getData('text/html')
+    const text = event.clipboardData.getData('text/plain')
+    if (!html && !text) return
+    event.preventDefault()
+    if (html) {
+      document.execCommand('insertHTML', false, sanitizeRichText(html, { allowLinks }))
+    } else {
+      document.execCommand('insertText', false, text)
+    }
+    emitChange()
+  }
+
+  const toolbarActions: ToolbarAction[] = [
+    { label: 'Bold', icon: Bold, action: () => runCommand('bold'), stateCommand: 'bold' },
+    { label: 'Italic', icon: Italic, action: () => runCommand('italic'), stateCommand: 'italic' },
+    { label: 'Underline', icon: Underline, action: () => runCommand('underline'), stateCommand: 'underline' },
     { label: 'Highlight', icon: Highlighter, action: () => runCommand('hiliteColor', '#fff3a3') },
     { label: 'Align left', icon: AlignLeft, action: () => runCommand('justifyLeft') },
     { label: 'Align center', icon: AlignCenter, action: () => runCommand('justifyCenter') },
     { label: 'Align right', icon: AlignRight, action: () => runCommand('justifyRight') },
     { label: 'Heading 2', icon: Heading2, action: () => runCommand('formatBlock', 'h2') },
     { label: 'Heading 3', icon: Heading3, action: () => runCommand('formatBlock', 'h3') },
-    { label: 'Bulleted list', icon: List, action: () => runCommand('insertUnorderedList') },
-    { label: 'Numbered list', icon: ListOrdered, action: () => runCommand('insertOrderedList') },
+    { label: 'Bulleted list', icon: List, action: () => runCommand('insertUnorderedList'), stateCommand: 'insertUnorderedList' },
+    { label: 'Numbered list', icon: ListOrdered, action: () => runCommand('insertOrderedList'), stateCommand: 'insertOrderedList' },
     { label: 'Insert link', icon: Link2, action: openLinkPanel },
   ]
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-[#005b3f]">
-      <div className="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 p-2" role="toolbar" aria-label={`${label} formatting`}>
-        {toolbarActions.filter(({ label: actionLabel }) => allowLinks || actionLabel !== 'Insert link').map(({ label: actionLabel, icon: Icon, action }) => (
-          <button key={actionLabel} type="button" title={actionLabel} aria-label={actionLabel} onPointerDown={(event) => event.preventDefault()} onClick={action} className={toolbarButtonClass}>
-            <Icon className="h-4 w-4" />
-          </button>
-        ))}
+    <div className="rounded-xl border border-slate-300 bg-white focus-within:border-[#005b3f]">
+      {/* Sticky so the toolbar stays reachable while writing a long article. */}
+      <div className="sticky top-20 z-20 flex flex-wrap gap-1 rounded-t-xl border-b border-slate-200 bg-slate-50 p-2" role="toolbar" aria-label={`${label} formatting`}>
+        {toolbarActions.filter(({ label: actionLabel }) => allowLinks || actionLabel !== 'Insert link').map(({ label: actionLabel, icon: Icon, action, stateCommand }) => {
+          const isActive = stateCommand ? activeCommands.includes(stateCommand) : false
+          return (
+            <button
+              key={actionLabel}
+              type="button"
+              title={actionLabel}
+              aria-label={actionLabel}
+              aria-pressed={stateCommand ? isActive : undefined}
+              onMouseDown={keepEditorSelection}
+              onClick={action}
+              className={`${toolbarButtonClass} ${isActive ? activeButtonClass : inactiveButtonClass}`}
+            >
+              <Icon className="h-4 w-4" />
+            </button>
+          )
+        })}
       </div>
       <div
         ref={editorRef}
@@ -141,13 +216,13 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
         aria-label={label}
         aria-multiline="true"
         data-placeholder={`Write ${label.toLowerCase()} here. Select text to format it...`}
-        onInput={(event) => { emitChange(event.currentTarget.innerHTML); saveSelection() }}
-        onPointerUp={saveSelection}
-        onKeyUp={saveSelection}
-        className="rich-text-editor min-h-64 p-4 text-sm leading-7 text-slate-800 outline-none"
+        onFocus={() => document.execCommand('defaultParagraphSeparator', false, 'p')}
+        onInput={emitChange}
+        onPaste={handlePaste}
+        className="rich-text-editor rich-article min-h-64 rounded-b-xl p-4 text-sm leading-7 text-slate-800 outline-none"
       />
       {linkPanelOpen && (
-        <div className="flex flex-col gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
           <label className="sr-only" htmlFor="article-link-url">Internal path or external URL</label>
           <input
             ref={linkInputRef}

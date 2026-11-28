@@ -40,11 +40,53 @@ export function sanitizeRichText(html: string, { allowLinks = true }: SanitizeOp
       node.childNodes.forEach((child) => copyNode(child, parent))
       return
     }
+    // Google Docs wraps pasted content in <b style="font-weight:normal">; treat it as plain text.
+    if ((tag === 'B' || tag === 'STRONG') && /^(normal|[1-4]00)$/.test(node.style.fontWeight)) {
+      node.childNodes.forEach((child) => copyNode(child, parent))
+      return
+    }
+
+    // Formatting written as inline styles (Google Docs, Word, some browsers) becomes real tags.
+    const styleWrappers: string[] = []
+    if (!['B', 'STRONG', 'H2', 'H3'].includes(tag) && (node.style.fontWeight === 'bold' || Number(node.style.fontWeight) >= 600)) styleWrappers.push('strong')
+    if (!['I', 'EM'].includes(tag) && node.style.fontStyle === 'italic') styleWrappers.push('em')
+    if (tag !== 'U' && /underline/.test(node.style.textDecoration || node.style.textDecorationLine)) styleWrappers.push('u')
+    if (styleWrappers.length) {
+      const outer = document.createElement(styleWrappers[0])
+      let inner = outer
+      for (const wrapper of styleWrappers.slice(1)) {
+        const next = document.createElement(wrapper)
+        inner.append(next)
+        inner = next
+      }
+      node.childNodes.forEach((child) => copyNode(child, inner))
+      const isPlainSpan = (tag === 'SPAN' || tag === 'FONT') && !highlightedColors.has(node.style.backgroundColor.toLowerCase())
+      if (allowedTags.has(tag) && !isPlainSpan) {
+        // Keep the element itself (paragraph, heading, highlight…) with the formatting inside it.
+        const safeElement = createSafeElement(node, tag)
+        safeElement.append(outer)
+        parent.append(safeElement)
+      } else {
+        parent.append(outer)
+      }
+      return
+    }
+
     if (!allowedTags.has(tag)) {
       node.childNodes.forEach((child) => copyNode(child, parent))
       return
     }
 
+    const safeElement = createSafeElement(node, tag)
+    node.childNodes.forEach((child) => copyNode(child, safeElement))
+    parent.append(safeElement)
+  }
+
+  parsed.body.childNodes.forEach((node) => copyNode(node, output))
+  return output.innerHTML
+}
+
+function createSafeElement(node: HTMLElement, tag: string) {
     const safeElement = document.createElement(tag === 'FONT' ? 'span' : tag.toLowerCase())
     if (alignableTags.has(tag)) {
       const alignment = (node.style.textAlign || node.getAttribute('align') || '').toLowerCase()
@@ -63,12 +105,7 @@ export function sanitizeRichText(html: string, { allowLinks = true }: SanitizeOp
         }
       }
     }
-    node.childNodes.forEach((child) => copyNode(child, safeElement))
-    parent.append(safeElement)
-  }
-
-  parsed.body.childNodes.forEach((node) => copyNode(node, output))
-  return output.innerHTML
+    return safeElement
 }
 
 export function plainTextFromRichText(html: string) {
