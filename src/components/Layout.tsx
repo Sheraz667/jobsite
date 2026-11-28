@@ -1,9 +1,10 @@
 import { ChevronDown, ExternalLink, LayoutDashboard, Menu } from 'lucide-react'
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import brandLogo from '../assets/logo/logo2-optimized.png'
 import { ContentLinksList } from './ContentLinksList'
 import { categoryPath } from '../lib/categoryPath'
+import { withSlash } from '../lib/urls'
 import { useCategories } from '../lib/categoryStore'
 import { useFooterLinks } from '../lib/footerLinkStore'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
@@ -12,12 +13,12 @@ import type { FooterLinkItem, FooterLinkGroup } from '../types.footer'
 
 const primaryLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Admissions', to: '/admissions' },
-  { label: 'Results', to: '/results' },
-  { label: 'Blogs', to: '/blogs' },
-  { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' },
-  { label: 'Disclaimer', to: '/disclaimer' },
+  { label: 'Admissions', to: '/admissions/' },
+  { label: 'Results', to: '/results/' },
+  { label: 'Blogs', to: '/blogs/' },
+  { label: 'About', to: '/about/' },
+  { label: 'Contact', to: '/contact/' },
+  { label: 'Disclaimer', to: '/disclaimer/' },
 ]
 
 
@@ -43,19 +44,27 @@ function safeFooterUrl(item: FooterLinkItem) {
 function FooterTextLink({ item }: { item: FooterLinkItem }) {
   if (!safeFooterUrl(item)) return null
   return item.type === 'internal'
-    ? <Link to={item.url} className="hover:text-white">{item.label}</Link>
+    ? <Link to={withSlash(item.url)} className="hover:text-white">{item.label}</Link>
     : <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-white">{item.label}</a>
 }
 
 export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const isAdminRoute = useLocation().pathname.startsWith('/admin')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isAdminRoute = location.pathname.startsWith('/admin')
+
+  // Keep every URL in its trailing-slash form (/about/), which is the pre-rendered, canonical one.
+  useEffect(() => {
+    const canonicalPath = withSlash(location.pathname)
+    if (canonicalPath !== location.pathname) navigate(`${canonicalPath}${location.search}${location.hash}`, { replace: true })
+  }, [location.pathname, location.search, location.hash, navigate])
   const sponsors = useSponsors().filter((sponsor) => sponsor.status === 'Published')
   const categories = useCategories()
   const footerLinks = useFooterLinks()
   const footerGroup = (group: FooterLinkGroup) => footerLinks.filter((item) => item.group === group).sort((a, b) => a.sortOrder - b.sortOrder)
   const jobLinks = [
-    { label: 'All Jobs', to: '/jobs' },
+    { label: 'All Jobs', to: '/jobs/' },
     ...categories.map((category) => ({ label: category.name, to: categoryPath(category.slug) })),
   ]
 
@@ -64,7 +73,7 @@ export function Layout() {
       {isAdminRoute ? (
         <header className="sticky top-0 z-40 border-b border-emerald-800 bg-[#071f19] text-white shadow-lg shadow-emerald-950/10">
           <div className="mx-auto flex min-h-20 max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <Link to="/admin" className="flex min-w-0 items-center gap-3">
+            <Link to="/admin/" className="flex min-w-0 items-center gap-3">
               <img src={brandLogo} alt="PakJobInfo" className="h-16 w-24 shrink-0 rounded-lg bg-white object-contain shadow-sm sm:w-32" />
               <span className="min-w-0">
                 <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">Admin Console</span>

@@ -16,6 +16,7 @@ export const shortCategoryPaths: Record<string, string> = {
   other: '/other',
 }
 
+// Returns the public URL with a trailing slash, e.g. /government/ or /category/remote-jobs/.
 export function categoryPath(slug: string) {
-  return shortCategoryPaths[slug] ?? `/category/${slug}`
+  return `${shortCategoryPaths[slug] ?? `/category/${slug}`}/`
 }

@@ -70,7 +70,7 @@ export function JobCard({ job }: JobCardProps) {
 
         <div className="mt-5 flex items-center justify-between text-sm">
           <span className="font-medium text-slate-700">{job.vacancies} vacancies</span>
-          <Link to={`/jobs/${job.slug}`} className="inline-flex items-center gap-2 font-semibold text-blue-700 hover:text-blue-900">
+          <Link to={`/jobs/${job.slug}/`} className="inline-flex items-center gap-2 font-semibold text-blue-700 hover:text-blue-900">
             View details <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

@@ -32,6 +32,8 @@ const shortCategoryPaths = {
   other: '/other',
 }
 const categoryPath = (slug) => shortCategoryPaths[slug] ?? `/category/${slug}`
+// Public URLs end with a slash (/about/): the host serves /about/index.html for them.
+const slashUrl = (route) => (route === '/' || route.endsWith('/') ? route : `${route}/`)
 
 // ---------- helpers ----------
 
@@ -104,7 +106,7 @@ function sanitizeRichText(html, { allowLinks = true } = {}) {
     if (keepTag && tag === 'a') {
       const href = safeHref(attribute(match[2], 'href'))
       if (href) {
-        opening = `<a href="${escapeHtml(href)}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'}>`
+        opening = `<a href="${escapeHtml(href.startsWith('/') && !/[?#.]/.test(href) ? slashUrl(href) : href)}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'}>`
         close = '</a>'
       }
     } else if (keepTag) {
@@ -210,7 +212,7 @@ const footerLinks = [
   ['/about', 'About Us'], ['/contact', 'Contact Us'], ['/privacy-policy', 'Privacy Policy'],
   ['/terms', 'Terms & Conditions'], ['/disclaimer', 'Disclaimer'], ['/editorial-policy', 'Editorial Policy'],
 ]
-const linkList = (links, className) => links.map(([href, label]) => `<a href="${escapeHtml(href)}" class="${className}">${escapeHtml(label)}</a>`).join('')
+const linkList = (links, className) => links.map(([href, label]) => `<a href="${escapeHtml(slashUrl(href))}" class="${className}">${escapeHtml(label)}</a>`).join('')
 
 function shell(main) {
   return `
@@ -240,7 +242,7 @@ function setMeta(html, attribute, key, value) {
 }
 
 function renderPage({ route, title, description, main, robots = 'index,follow', type = 'website', image, structuredData = [] }) {
-  const canonical = `${siteUrl}${route === '/' ? '/' : route}`
+  const canonical = `${siteUrl}${slashUrl(route)}`
   const metaDescription = shortDescription(description)
   let html = template
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
@@ -276,14 +278,14 @@ const heading = (eyebrow, title, intro = '') => `
 
 const jobItem = (job) => `
             <li class="rounded-2xl border border-slate-200 bg-white p-4">
-              <a href="/jobs/${encodeURIComponent(job.slug)}" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(job.title)}</a>
+              <a href="/jobs/${encodeURIComponent(job.slug)}/" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(job.title)}</a>
               <p class="text-sm text-slate-600">${escapeHtml(job.department)}${job.city ? ` &middot; ${escapeHtml(job.city)}` : ''}</p>
               <p class="mt-1 text-sm text-slate-500">${escapeHtml(job.vacancies ?? 1)} vacancies &middot; Last date: ${escapeHtml(job.deadline)}</p>
             </li>`
 
 const articleItem = (blog) => `
             <li class="rounded-2xl border border-slate-200 bg-white p-4">
-              <a href="/blogs/${encodeURIComponent(blog.slug)}" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(blog.title)}</a>
+              <a href="/blogs/${encodeURIComponent(blog.slug)}/" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(blog.title)}</a>
               <p class="mt-1 text-sm leading-6 text-slate-600">${escapeHtml(shortDescription(blog.excerpt))}</p>
             </li>`
 
@@ -296,7 +298,7 @@ const organization = { '@type': 'Organization', name: siteName, url: `${siteUrl}
 const breadcrumbs = (items) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, route], index) => ({ '@type': 'ListItem', position: index + 1, name, item: `${siteUrl}${route}` })),
+  itemListElement: items.map(([name, route], index) => ({ '@type': 'ListItem', position: index + 1, name, item: `${siteUrl}${slashUrl(route)}` })),
 })
 
 // ---------- routes ----------
@@ -476,7 +478,7 @@ for (const blog of data.blogs) {
         description: shortDescription(blog.excerpt || blog.content),
         datePublished: day(blog.created_at),
         dateModified: day(blog.updated_at || blog.created_at),
-        mainEntityOfPage: `${siteUrl}${route}`,
+        mainEntityOfPage: `${siteUrl}${slashUrl(route)}`,
         ...(image ? { image: [image] } : {}),
         author: organization,
         publisher: organization,
@@ -490,7 +492,7 @@ for (const blog of data.blogs) {
             <div class="rich-article mt-4 text-lg leading-8 text-slate-600">${sanitizeRichText(blog.excerpt, { allowLinks: false })}</div>
             <div class="rich-article mt-8 text-base leading-8 text-slate-700">${sanitizeRichText(blog.content)}</div>
           </article>
-          <p class="mt-10"><a href="/blogs" class="font-semibold text-[#005b3f] hover:underline">All articles</a></p>`,
+          <p class="mt-10"><a href="/blogs/" class="font-semibold text-[#005b3f] hover:underline">All articles</a></p>`,
   })
 }
 
@@ -524,7 +526,7 @@ for (const blog of data.blogs) if (blog.slug) addToSitemap(`/blogs/${encodeURICo
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...[...sitemapEntries].map(([route, lastModified]) => `  <url><loc>${escapeXml(`${siteUrl}${route}`)}</loc>${lastModified ? `<lastmod>${escapeXml(lastModified)}</lastmod>` : ''}</url>`),
+  ...[...sitemapEntries].map(([route, lastModified]) => `  <url><loc>${escapeXml(`${siteUrl}${slashUrl(route)}`)}</loc>${lastModified ? `<lastmod>${escapeXml(lastModified)}</lastmod>` : ''}</url>`),
   '</urlset>',
   '',
 ].join('\n')

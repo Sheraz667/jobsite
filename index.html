@@ -2,6 +2,16 @@
 <html lang="en-PK">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Pages are pre-rendered at /about/, /jobs/<slug>/ ... Without the trailing slash the host
+      // serves the app shell, so move to the canonical URL before anything else loads.
+      (function () {
+        var path = location.pathname;
+        if (path !== '/' && path.slice(-1) !== '/' && !/\.[a-z0-9]+$/i.test(path)) {
+          location.replace(path + '/' + location.search + location.hash);
+        }
+      })();
+    </script>
     <!-- Google Tag Manager -->
     <script>
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

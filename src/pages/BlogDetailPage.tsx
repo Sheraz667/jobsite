@@ -29,7 +29,7 @@ export function BlogDetailPage() {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <Link to="/blogs" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]"><ArrowLeft className="h-4 w-4" /> All articles</Link>
+      <Link to="/blogs/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]"><ArrowLeft className="h-4 w-4" /> All articles</Link>
       <header>
         <p className="flex items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> {article.updatedAt}</p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
@@ -46,7 +46,7 @@ export function BlogDetailPage() {
           <h2 id="related-articles-heading" className="text-2xl font-black text-slate-900">Related articles</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
             {relatedArticles.map((relatedArticle) => (
-              <Link key={relatedArticle.id} to={`/blogs/${relatedArticle.slug}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <Link key={relatedArticle.id} to={`/blogs/${relatedArticle.slug}/`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <img src={relatedArticle.thumbnailUrl} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" />
                 <div className="p-4">
                   <h3 className="font-bold text-slate-900">{relatedArticle.title}</h3>

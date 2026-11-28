@@ -172,11 +172,11 @@ export function JobDetailPage() {
       <section className="mt-12">
         <div className="mb-6 flex items-center justify-between gap-4">
           <h2 className="text-2xl font-black text-slate-900">Related jobs</h2>
-          <Link to="/jobs" className="text-sm font-semibold text-blue-700">See all</Link>
+          <Link to="/jobs/" className="text-sm font-semibold text-blue-700">See all</Link>
         </div>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {relatedJobs.map((related) => (
-            <Link key={related.id} to={`/jobs/${related.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
+            <Link key={related.id} to={`/jobs/${related.slug}/`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md">
               <p className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">{categories.find((category) => category.slug === related.category)?.name ?? related.categoryLabel}</p>
               <h3 className="mt-3 text-xl font-bold text-slate-900">{related.title}</h3>
               <p className="mt-2 text-sm text-slate-600">{related.department}</p>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { withSlash } from './urls'
 
 interface PageMeta {
   title: string
@@ -32,7 +33,7 @@ function shortDescription(description: string) {
 
 export function usePageMeta({ title, description, image, type = 'website', robots = 'index,follow' }: PageMeta) {
   useEffect(() => {
-    const canonicalUrl = `${siteOrigin}${window.location.pathname}`
+    const canonicalUrl = `${siteOrigin}${withSlash(window.location.pathname)}`
     const metaDescription = shortDescription(description)
     const imageUrl = image ? new URL(image, siteOrigin).href : undefined
 

@@ -54,7 +54,7 @@ export function HomePage() {
       if (value && value !== 'All') params.set(key, value)
     }
     const query = params.toString()
-    navigate(query ? `/jobs?${query}` : '/jobs')
+    navigate(query ? `/jobs/?${query}` : '/jobs/')
   }
 
   return (
@@ -126,7 +126,7 @@ export function HomePage() {
                 <h2 className="mt-2 text-3xl font-black text-slate-900">Fresh opportunities</h2>
               </div>
               <div className="flex items-center gap-3">
-                <Link to="/jobs" className="text-sm font-semibold text-[#005b3f]">Explore all jobs</Link>
+                <Link to="/jobs/" className="text-sm font-semibold text-[#005b3f]">Explore all jobs</Link>
               </div>
             </div>
             <div aria-label="Latest jobs carousel" tabIndex={0} className="relative z-10 flex snap-x snap-mandatory touch-auto gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-4 lg:gap-4">
@@ -153,7 +153,7 @@ export function HomePage() {
                   </div>
                   <div className="space-y-4">
                     {governmentJobs.map((job) => (
-                      <Link key={job.id} to={`/jobs/${job.slug}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md">
+                      <Link key={job.id} to={`/jobs/${job.slug}/`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md">
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <p className="text-lg font-bold text-slate-900">{job.title}</p>
@@ -179,7 +179,7 @@ export function HomePage() {
                   </div>
                   <div className="space-y-4">
                     {deadlines.map((job) => (
-                      <Link key={job.id} to={`/jobs/${job.slug}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md">
+                      <Link key={job.id} to={`/jobs/${job.slug}/`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md">
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <p className="font-semibold text-slate-900">{job.title}</p>
@@ -227,11 +227,11 @@ export function HomePage() {
                 <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#005b3f]"><BookOpenText className="h-4 w-4" /> Career guides</p>
                 <h2 className="mt-2 text-3xl font-black text-slate-900">Latest guides & articles</h2>
               </div>
-              <Link to="/blogs" className="text-sm font-semibold text-[#005b3f]">Read all guides</Link>
+              <Link to="/blogs/" className="text-sm font-semibold text-[#005b3f]">Read all guides</Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {articles.map((article) => (
-                <Link key={article.id} to={`/blogs/${article.slug}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <Link key={article.id} to={`/blogs/${article.slug}/`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                   {article.thumbnailUrl && <img src={article.thumbnailUrl} alt="" loading="lazy" className="h-44 w-full object-cover" />}
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-slate-900">{article.title}</h3>
@@ -255,7 +255,7 @@ export function HomePage() {
                 PakJobInfo collects public job advertisements, admission notices and exam results from Pakistani government departments, public service commissions, universities and private employers. For every post we summarise the eligibility, qualification, age limit, location and closing date, and link back to the original advertisement so you can confirm the details yourself.
               </p>
               <p className="mt-4 leading-7 text-slate-700">
-                We are an independent information website. We do not recruit candidates, charge job seekers, or act on behalf of any hiring authority. Read our <Link to="/editorial-policy" className="font-semibold text-[#005b3f] hover:underline">editorial policy</Link> to see how listings are checked and updated, or <Link to="/contact" className="font-semibold text-[#005b3f] hover:underline">contact us</Link> to report a correction.
+                We are an independent information website. We do not recruit candidates, charge job seekers, or act on behalf of any hiring authority. Read our <Link to="/editorial-policy/" className="font-semibold text-[#005b3f] hover:underline">editorial policy</Link> to see how listings are checked and updated, or <Link to="/contact/" className="font-semibold text-[#005b3f] hover:underline">contact us</Link> to report a correction.
               </p>
             </div>
             <div>

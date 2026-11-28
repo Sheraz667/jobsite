@@ -16,7 +16,7 @@ export function CategoryPage() {
   const categories = useCategories()
   const categoriesLoaded = useCategoriesLoaded()
   const jobs = useJobs()
-  const currentPath = pathname.replace(/\/+$/, '') || '/'
+  const currentPath = `${pathname.replace(/\/+$/, '')}/`
   const category = categories.find((item) => item.slug === params.slug || categoryPath(item.slug) === currentPath)
   const publicJobs = category ? sortByNewest(jobs.filter((job) => !isJobUnavailable(job) && job.category === category.slug)) : []
 
@@ -38,7 +38,7 @@ export function CategoryPage() {
         <h1 className="mt-2 text-3xl font-black text-slate-900">{category.name}</h1>
         <div className="rich-article mt-3 max-w-2xl text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(category.description) }} />
         <div className="mt-5 flex items-center gap-3">
-          <Link to="/jobs" className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+          <Link to="/jobs/" className="rounded-full bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
             Browse all jobs
           </Link>
         </div>

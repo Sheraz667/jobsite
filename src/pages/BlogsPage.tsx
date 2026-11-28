@@ -21,7 +21,7 @@ export function BlogsPage() {
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
           {articles.map((article) => (
             <article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-              <Link to={`/blogs/${article.slug}`} className="block">
+              <Link to={`/blogs/${article.slug}/`} className="block">
                 <img src={article.thumbnailUrl} alt="" loading="lazy" className="h-52 w-full object-cover" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#005b3f]">{article.updatedAt}</p>
