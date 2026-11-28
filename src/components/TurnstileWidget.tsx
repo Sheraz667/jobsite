@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 
 // Cloudflare Turnstile site key for the admin login. It is public (it only identifies the
 // widget); the secret key lives in Supabase → Authentication → Attack Protection.
-// Leave empty to show no widget (login then works without a captcha token).
-export const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
+// VITE_TURNSTILE_SITE_KEY overrides it, e.g. Cloudflare's test key 1x00000000000000000000AA locally.
+export const turnstileSiteKey: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAGXRVqlxnmnqZm3m'
 
 interface TurnstileApi {
   render: (element: HTMLElement, options: Record<string, unknown>) => string
