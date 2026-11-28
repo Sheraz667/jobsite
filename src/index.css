@@ -198,6 +198,19 @@ img {
 
 .rich-article {
   white-space: pre-line;
+  /* Long URLs and words wrap instead of pushing the page wider than a phone screen. */
+  overflow-wrap: anywhere;
+}
+
+.rich-article img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Card summaries: ignore alignment from the editor so cards stay tidy. */
+.rich-preview,
+.rich-preview * {
+  text-align: left !important;
 }
 
 .rich-article h2 {

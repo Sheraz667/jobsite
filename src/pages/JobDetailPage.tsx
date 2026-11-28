@@ -55,7 +55,7 @@ export function JobDetailPage() {
               {categoryName}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h1 className="min-w-0 text-3xl font-black text-slate-900 sm:text-4xl">{job.title}</h1>
+              <h1 className="min-w-0 break-words text-2xl font-black leading-tight text-slate-900 sm:text-4xl">{job.title}</h1>
               <ShareButton title={`${job.title} | PakJobInfo`} text={`View this job at ${job.department}.`} />
             </div>
             <p className="mt-3 text-lg text-slate-600">{job.department}</p>
@@ -82,7 +82,7 @@ export function JobDetailPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <article className="space-y-8">
-          <img src={job.thumbnailUrl} alt={job.title} className="h-72 w-full rounded-3xl object-cover shadow-lg" />
+          <img src={job.thumbnailUrl} alt={job.title} className="max-h-[32rem] w-full rounded-3xl bg-slate-100 object-contain shadow-lg" />
 
           <section>
             <h2 className="mb-4 text-2xl font-black text-slate-900">Job description</h2>
@@ -100,7 +100,7 @@ export function JobDetailPage() {
 
           <section>
             <h2 className="mb-4 text-2xl font-black text-slate-900">Official sources</h2>
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2 break-all text-sm">
               <p><span className="font-semibold">Source:</span> <a href={job.officialSourceUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialSourceUrl}</a></p>
               <p><span className="font-semibold">Application URL:</span> <a href={job.officialApplyUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialApplyUrl}</a></p>
               {advertisementUrl && <p><span className="font-semibold">Advertisement PDF:</span> <a href={advertisementUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">View advertisement PDF</a></p>}
@@ -109,7 +109,7 @@ export function JobDetailPage() {
           </section>
         </article>
 
-        <aside className="space-y-6">
+        <aside className="order-first space-y-6 lg:order-none">
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 text-xl font-black text-slate-900">Job details</h3>
             <div className="space-y-3 text-sm text-slate-700">

@@ -108,7 +108,7 @@ export function HomePage() {
               </div>
             </form>
           </div>
-          <div className="relative z-10 order-1 flex min-h-[220px] items-center justify-center lg:order-2 sm:min-h-[300px]">
+          <div className="relative z-10 order-1 hidden min-h-[300px] items-center justify-center sm:flex lg:order-2">
             <div className="flex h-64 w-full max-w-[26rem] items-center justify-center rounded-3xl bg-white p-5 shadow-[0_24px_50px_rgba(0,20,10,0.3)] sm:h-80 sm:p-7 lg:h-96">
               <img src={heroImage} alt="Pakistan jobs illustration" fetchPriority="high" decoding="async" className="h-full w-full scale-125 object-contain" />
             </div>
@@ -235,7 +235,7 @@ export function HomePage() {
                   {article.thumbnailUrl && <img src={article.thumbnailUrl} alt="" loading="lazy" className="h-44 w-full object-cover" />}
                   <div className="p-5">
                     <h3 className="text-lg font-bold text-slate-900">{article.title}</h3>
-                    <div className="rich-article mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
+                    <div className="rich-article rich-preview mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
                     <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]">Read guide <ArrowRight className="h-4 w-4" /></span>
                   </div>
                 </Link>

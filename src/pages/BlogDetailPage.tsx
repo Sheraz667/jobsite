@@ -33,24 +33,24 @@ export function BlogDetailPage() {
       <header>
         <p className="flex items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> {article.updatedAt}</p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="min-w-0 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">{article.title}</h1>
+          <h1 className="min-w-0 break-words text-2xl font-black leading-tight text-slate-900 sm:text-4xl">{article.title}</h1>
           <ShareButton title={`${article.title} | PakJobInfo`} text={plainTextFromRichText(article.excerpt)} />
         </div>
         <div className="rich-article mt-4 text-lg leading-8 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
       </header>
-      <img src={article.thumbnailUrl} alt="" className="mt-8 max-h-[30rem] w-full rounded-2xl object-cover" />
+      <img src={article.thumbnailUrl} alt="" className="mt-8 max-h-[32rem] w-full rounded-2xl bg-slate-100 object-contain" />
       <div className="rich-article mt-8 text-base leading-8 text-slate-700" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }} />
       <ContentLinksList links={article.additionalLinks} />
       {relatedArticles.length > 0 && (
         <section aria-labelledby="related-articles-heading" className="mt-12 border-t border-slate-200 pt-8">
           <h2 id="related-articles-heading" className="text-2xl font-black text-slate-900">Related articles</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {relatedArticles.map((relatedArticle) => (
               <Link key={relatedArticle.id} to={`/blogs/${relatedArticle.slug}/`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                <img src={relatedArticle.thumbnailUrl} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" />
+                <img src={relatedArticle.thumbnailUrl} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
                 <div className="p-4">
                   <h3 className="font-bold text-slate-900">{relatedArticle.title}</h3>
-                  <div className="rich-article mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(relatedArticle.excerpt, { allowLinks: false }) }} />
+                  <div className="rich-article rich-preview mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(relatedArticle.excerpt, { allowLinks: false }) }} />
                   <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]">Read article <ExternalLink className="h-4 w-4" /></span>
                 </div>
               </Link>

@@ -18,15 +18,15 @@ export function BlogsPage() {
       </header>
 
       {articles.length ? (
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {articles.map((article) => (
             <article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
               <Link to={`/blogs/${article.slug}/`} className="block">
-                <img src={article.thumbnailUrl} alt="" loading="lazy" className="h-52 w-full object-cover" />
+                <img src={article.thumbnailUrl} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#005b3f]">{article.updatedAt}</p>
                   <h2 className="mt-2 text-xl font-bold text-slate-900">{article.title}</h2>
-                  <div className="rich-article mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
+                  <div className="rich-article rich-preview mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
                   <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]">Read article <ArrowRight className="h-4 w-4" /></span>
                 </div>
               </Link>
