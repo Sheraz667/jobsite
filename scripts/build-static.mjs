@@ -248,7 +248,7 @@ function renderPage({ route, title, description, main, robots = 'index,follow', 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
   html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${escapeHtml(canonical)}" />`)
   html = setMeta(html, 'name', 'description', metaDescription)
-  html = setMeta(html, 'name', 'robots', robots)
+  html = setMeta(html, 'name', 'robots', robots.startsWith('index') ? `${robots},max-image-preview:large` : robots)
   html = setMeta(html, 'property', 'og:title', title)
   html = setMeta(html, 'property', 'og:description', metaDescription)
   html = setMeta(html, 'property', 'og:type', type)
@@ -256,10 +256,9 @@ function renderPage({ route, title, description, main, robots = 'index,follow', 
   html = setMeta(html, 'name', 'twitter:title', title)
   html = setMeta(html, 'name', 'twitter:description', metaDescription)
   html = setMeta(html, 'name', 'twitter:card', image ? 'summary_large_image' : 'summary')
-  if (image) {
-    html = setMeta(html, 'property', 'og:image', image)
-    html = setMeta(html, 'name', 'twitter:image', image)
-  }
+  // Pages without their own image share the site logo.
+  html = setMeta(html, 'property', 'og:image', image || `${siteUrl}/icon-512.png`)
+  html = setMeta(html, 'name', 'twitter:image', image || `${siteUrl}/icon-512.png`)
   if (structuredData.length) html = html.replace('</head>', `    ${structuredData.map(jsonLd).join('\n    ')}\n  </head>`)
   const start = html.indexOf('<!--prerender:start-->') + '<!--prerender:start-->'.length
   const end = html.indexOf('<!--prerender:end-->')
@@ -294,7 +293,7 @@ const list = (items, render, empty) => items.length
   : `<p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">${escapeHtml(empty)}</p>`
 
 const activeJobs = data.jobs.filter((job) => !isJobUnavailable(job))
-const organization = { '@type': 'Organization', name: siteName, url: `${siteUrl}/`, logo: `${siteUrl}/apple-touch-icon.png` }
+const organization = { '@type': 'Organization', name: siteName, url: `${siteUrl}/`, logo: `${siteUrl}/icon-512.png` }
 const breadcrumbs = (items) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',

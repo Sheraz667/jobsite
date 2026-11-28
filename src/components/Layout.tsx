@@ -1,13 +1,13 @@
 import { ChevronDown, ExternalLink, LayoutDashboard, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import brandLogo from '../assets/logo/logo2-optimized.png'
+import brandLogo from '../assets/logo/logo.webp'
 import { ContentLinksList } from './ContentLinksList'
 import { categoryPath } from '../lib/categoryPath'
 import { withSlash } from '../lib/urls'
 import { useCategories } from '../lib/categoryStore'
 import { useFooterLinks } from '../lib/footerLinkStore'
-import { sanitizeRichText } from '../lib/sanitizeRichText'
+import { safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 import { useSponsors } from '../lib/sponsorStore'
 import type { FooterLinkItem, FooterLinkGroup } from '../types.footer'
 
@@ -74,7 +74,7 @@ export function Layout() {
         <header className="sticky top-0 z-40 border-b border-emerald-800 bg-[#071f19] text-white shadow-lg shadow-emerald-950/10">
           <div className="mx-auto flex min-h-20 max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <Link to="/admin/" className="flex min-w-0 items-center gap-3">
-              <img src={brandLogo} alt="PakJobInfo" className="h-16 w-24 shrink-0 rounded-lg bg-white object-contain shadow-sm sm:w-32" />
+              <img src={brandLogo} alt="PakJobInfo" width={384} height={256} className="h-16 w-24 shrink-0 rounded-lg bg-white object-contain shadow-sm sm:w-32" />
               <span className="min-w-0">
                 <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">Admin Console</span>
               </span>
@@ -96,7 +96,7 @@ export function Layout() {
       <header className="sticky top-3 z-40 mx-3 overflow-visible rounded-[1.5rem] border border-emerald-700/40 bg-[#012b20] text-white shadow-xl shadow-emerald-950/20 backdrop-blur sm:mx-5 lg:mx-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3">
-            <img src={brandLogo} alt="PakJobInfo" className="h-16 w-24 shrink-0 rounded-lg bg-white object-contain shadow-sm sm:w-32" />
+            <img src={brandLogo} alt="PakJobInfo" width={384} height={256} className="h-16 w-24 shrink-0 rounded-lg bg-white object-contain shadow-sm sm:w-32" />
             <div>
               <p className="text-[10px] uppercase tracking-[0.18em] text-emerald-100">Jobs & Career Updates</p>
             </div>
@@ -201,7 +201,7 @@ export function Layout() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {sponsors.map((sponsor) => (
                   <article key={sponsor.id} className="sponsor-color-ring flex h-full flex-col gap-4 rounded-2xl border border-transparent bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-                    <a href={sponsor.destinationUrl} target="_blank" rel="sponsored noopener noreferrer" className="group flex min-w-0 items-center gap-4">
+                    <a href={safeHref(sponsor.destinationUrl) || undefined} target="_blank" rel="sponsored noopener noreferrer" className="group flex min-w-0 items-center gap-4">
                       <img src={sponsor.thumbnailUrl} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-xl bg-slate-50 object-cover" />
                       <span className="min-w-0">
                         <span className="block truncate font-bold text-slate-900">{sponsor.name}</span>
@@ -218,7 +218,8 @@ export function Layout() {
                           ['tiktok', 'TikTok', '111111'],
                         ] as const).map(([platform, label, color]) => {
                           const url = sponsor.socialLinks?.[platform]
-                          return url ? <a key={platform} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${sponsor.name} on ${label}`} title={label} className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50"><img src={`https://cdn.simpleicons.org/${platform}/${color}`} alt="" className="size-4" loading="lazy" /></a> : null
+                          const href = url ? safeHref(url) : ''
+                          return href ? <a key={platform} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${sponsor.name} on ${label}`} title={label} className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-slate-50"><img src={`https://cdn.simpleicons.org/${platform}/${color}`} alt="" className="size-4" loading="lazy" /></a> : null
                         })}
                       </div>
                     )}
@@ -234,7 +235,7 @@ export function Layout() {
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-7 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr_0.8fr] lg:gap-12 lg:px-8 lg:py-12">
           <div>
             <div className="mb-3 flex items-center gap-3 lg:mb-4">
-              <img src={brandLogo} alt="PakJobInfo" className="h-12 w-[4.5rem] rounded-lg bg-white object-contain lg:h-16 lg:w-24" />
+              <img src={brandLogo} alt="PakJobInfo" width={384} height={256} loading="lazy" className="h-12 w-[4.5rem] rounded-lg bg-white object-contain lg:h-16 lg:w-24" />
               <div>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-emerald-200">Jobs & Career Updates</p>
               </div>

@@ -10,6 +10,7 @@ interface PageMeta {
 }
 
 const siteOrigin = 'https://pakjobinfo.com'
+const defaultShareImage = `${siteOrigin}/icon-512.png`
 
 function setMeta(attribute: 'name' | 'property', key: string, value: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -19,10 +20,6 @@ function setMeta(attribute: 'name' | 'property', key: string, value: string) {
     document.head.append(element)
   }
   element.content = value
-}
-
-function removeMeta(attribute: 'name' | 'property', key: string) {
-  document.head.querySelector(`meta[${attribute}="${key}"]`)?.remove()
 }
 
 function shortDescription(description: string) {
@@ -39,7 +36,8 @@ export function usePageMeta({ title, description, image, type = 'website', robot
 
     document.title = title
     setMeta('name', 'description', metaDescription)
-    setMeta('name', 'robots', robots)
+    // Let Google show large image previews (Search, Discover) for indexable pages.
+    setMeta('name', 'robots', robots.startsWith('index') ? `${robots},max-image-preview:large` : robots)
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', metaDescription)
     setMeta('property', 'og:type', type)
@@ -47,13 +45,9 @@ export function usePageMeta({ title, description, image, type = 'website', robot
     setMeta('name', 'twitter:card', imageUrl ? 'summary_large_image' : 'summary')
     setMeta('name', 'twitter:title', title)
     setMeta('name', 'twitter:description', metaDescription)
-    if (imageUrl) {
-      setMeta('property', 'og:image', imageUrl)
-      setMeta('name', 'twitter:image', imageUrl)
-    } else {
-      removeMeta('property', 'og:image')
-      removeMeta('name', 'twitter:image')
-    }
+    // Pages without their own image share the site logo.
+    setMeta('property', 'og:image', imageUrl ?? defaultShareImage)
+    setMeta('name', 'twitter:image', imageUrl ?? defaultShareImage)
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {

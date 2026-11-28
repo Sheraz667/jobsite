@@ -9,7 +9,7 @@ import { useJobs } from '../lib/jobStore'
 import { pakistanProvinces } from '../lib/provinces'
 import { sortByNewest } from '../lib/sortByNewest'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
-import heroImage from '../assets/logo/hero-optimized.png'
+import heroImage from '../assets/logo/hero.webp'
 import { usePageMeta } from '../lib/usePageMeta'
 
 const safetyTips = [
@@ -110,7 +110,11 @@ export function HomePage() {
           </div>
           <div className="relative z-10 order-1 hidden min-h-[300px] items-center justify-center sm:flex lg:order-2">
             <div className="flex h-64 w-full max-w-[26rem] items-center justify-center rounded-3xl bg-white p-5 shadow-[0_24px_50px_rgba(0,20,10,0.3)] sm:h-80 sm:p-7 lg:h-96">
-              <img src={heroImage} alt="Pakistan jobs illustration" fetchPriority="high" decoding="async" className="h-full w-full scale-125 object-contain" />
+              {/* The hero box is hidden below 640px; the tiny placeholder stops phones downloading the image. */}
+              <picture className="h-full w-full">
+                <source media="(max-width: 639px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+                <img src={heroImage} alt="Pakistan jobs illustration" width={840} height={840} fetchPriority="high" decoding="async" className="h-full w-full scale-125 object-contain" />
+              </picture>
             </div>
           </div>
         </div>
