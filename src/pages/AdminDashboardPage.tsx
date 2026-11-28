@@ -1,6 +1,7 @@
 import { Activity, ArrowLeft, ArrowRight, BookOpenText, BriefcaseBusiness, CheckCircle2, ClipboardCheck, Clock3, FileText, Files, GraduationCap, KeyRound, Link2, LockKeyhole, MailCheck, Megaphone, PencilLine, Tags, Trash2, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { RichTextEditor } from '../components/RichTextEditor'
+import { TurnstileWidget, turnstileSiteKey } from '../components/TurnstileWidget'
 import { ContentLinksEditor } from '../components/ContentLinksEditor'
 import { deleteCategory, reloadCategories, saveCategory, useCategories } from '../lib/categoryStore'
 import { reloadBlogs, saveBlogs, useBlogs } from '../lib/blogStore'
@@ -96,6 +97,8 @@ export function AdminDashboardPage() {
   const footerLinks = useFooterLinks()
   const [loginForm, setLoginForm] = useState({ email: '', password: '' })
   const [failedLoginAttempts, setFailedLoginAttempts] = useState(0)
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaWidgetKey, setCaptchaWidgetKey] = useState(0)
   const [showForgotPassword, setShowForgotPassword] = useState(false)
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
   const [recoveryPassword, setRecoveryPassword] = useState('')
@@ -204,6 +207,12 @@ export function AdminDashboardPage() {
     }
   }, [])
 
+  // A Turnstile token works once; remounting the widget issues a fresh one.
+  const resetCaptcha = () => {
+    setCaptchaToken('')
+    setCaptchaWidgetKey((key) => key + 1)
+  }
+
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault()
     setLoginError('')
@@ -212,10 +221,19 @@ export function AdminDashboardPage() {
       return
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword(loginForm)
+    if (turnstileSiteKey && !captchaToken) {
+      setLoginError('Please complete the "verify you are human" check first.')
+      return
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      ...loginForm,
+      options: captchaToken ? { captchaToken } : undefined,
+    })
+    resetCaptcha()
     if (error || !data.user) {
       setFailedLoginAttempts((attempts) => attempts + 1)
-      setLoginError('Email or password is incorrect.')
+      setLoginError(/captcha/i.test(error?.message ?? '') ? 'The human check failed or expired. Please try again.' : 'Email or password is incorrect.')
       return
     }
 
@@ -248,10 +266,16 @@ export function AdminDashboardPage() {
       setRecoveryError('Enter your admin email address first.')
       return
     }
+    if (turnstileSiteKey && !captchaToken) {
+      setRecoveryError('Please complete the "verify you are human" check first.')
+      return
+    }
     setRecoveryPending(true)
     const { error } = await supabase.auth.resetPasswordForEmail(loginForm.email.trim(), {
       redirectTo: `${window.location.origin}/admin`,
+      captchaToken: captchaToken || undefined,
     })
+    resetCaptcha()
     setRecoveryPending(false)
     if (error) {
       setRecoveryError('Could not send the reset email. Check the email address and Supabase email settings.')
@@ -818,6 +842,7 @@ export function AdminDashboardPage() {
                 </label>
                 {!isSupabaseConfigured && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-5 text-amber-900">Admin access is unavailable until Supabase URL and anon key are configured.</p>}
                 {loginError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
+                <TurnstileWidget key={`login-${captchaWidgetKey}`} onToken={setCaptchaToken} onError={() => setLoginError('The human check could not load. Refresh the page and try again.')} />
                 {failedLoginAttempts >= 5 && (
                   <button type="button" onClick={() => { setShowForgotPassword(true); setRecoveryError(''); setRecoveryMessage('') }} className="inline-flex items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950">
                     <KeyRound className="size-4" /> Forgot password?
@@ -838,6 +863,7 @@ export function AdminDashboardPage() {
                 <label className="block text-sm font-semibold text-slate-700">Admin email
                   <input autoComplete="email" type="email" required value={loginForm.email} onChange={(event) => setLoginForm({ ...loginForm, email: event.target.value })} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10" placeholder="you@example.com" />
                 </label>
+                <TurnstileWidget key={`reset-${captchaWidgetKey}`} onToken={setCaptchaToken} onError={() => setRecoveryError('The human check could not load. Refresh the page and try again.')} />
                 {recoveryError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{recoveryError}</p>}
                 {recoveryMessage && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900"><span className="inline-flex items-center gap-2"><MailCheck className="size-4 shrink-0" />{recoveryMessage}</span></p>}
                 <button type="submit" disabled={!isSupabaseConfigured || recoveryPending} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-50">
