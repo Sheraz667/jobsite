@@ -496,12 +496,20 @@ for (const blog of data.blogs) {
 
 // ---------- write files ----------
 
+// Each route is written twice: /about/index.html (served for /about/) and /about.html (served
+// for /about by hosts with clean URLs, so the SPA rewrite rule does not replace it).
 for (const [route, html] of pages) {
-  const file = route === '/'
-    ? path.join(distDirectory, 'index.html')
-    : path.join(distDirectory, ...route.split('/').filter(Boolean).map(decodeURIComponent), 'index.html')
-  await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, html)
+  if (route === '/') {
+    await writeFile(path.join(distDirectory, 'index.html'), html)
+    continue
+  }
+  const segments = route.split('/').filter(Boolean).map(decodeURIComponent)
+  const directoryIndex = path.join(distDirectory, ...segments, 'index.html')
+  const flatFile = path.join(distDirectory, ...segments.slice(0, -1), `${segments.at(-1)}.html`)
+  for (const file of [directoryIndex, flatFile]) {
+    await mkdir(path.dirname(file), { recursive: true })
+    await writeFile(file, html)
+  }
 }
 
 await writeFile(path.join(distDirectory, '404.html'), renderPage({
