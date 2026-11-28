@@ -7,7 +7,7 @@ import { isJobDeadlinePassed, isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs, useJobsLoaded } from '../lib/jobStore'
 import { PageLoading } from '../components/PageLoading'
 import { NotFoundPage } from './NotFoundPage'
-import { sanitizeRichText } from '../lib/sanitizeRichText'
+import { safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 import { usePageMeta } from '../lib/usePageMeta'
 
 export function JobDetailPage() {
@@ -72,7 +72,7 @@ export function JobDetailPage() {
             {applicationClosed ? (
               <button type="button" disabled className="mt-5 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-300 px-4 py-3 text-sm font-semibold text-slate-600">Applications closed</button>
             ) : (
-              <a href={job.officialApplyUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+              <a href={safeHref(job.officialApplyUrl) || undefined} target="_blank" rel="noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
                 Apply online <ArrowRight className="h-4 w-4" />
               </a>
             )}
@@ -101,9 +101,9 @@ export function JobDetailPage() {
           <section>
             <h2 className="mb-4 text-2xl font-black text-slate-900">Official sources</h2>
             <div className="space-y-2 break-all text-sm">
-              <p><span className="font-semibold">Source:</span> <a href={job.officialSourceUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialSourceUrl}</a></p>
-              <p><span className="font-semibold">Application URL:</span> <a href={job.officialApplyUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialApplyUrl}</a></p>
-              {advertisementUrl && <p><span className="font-semibold">Advertisement PDF:</span> <a href={advertisementUrl} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">View advertisement PDF</a></p>}
+              <p><span className="font-semibold">Source:</span> <a href={safeHref(job.officialSourceUrl) || undefined} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialSourceUrl}</a></p>
+              <p><span className="font-semibold">Application URL:</span> <a href={safeHref(job.officialApplyUrl) || undefined} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">{job.officialApplyUrl}</a></p>
+              {advertisementUrl && <p><span className="font-semibold">Advertisement PDF:</span> <a href={safeHref(advertisementUrl) || undefined} className="text-blue-700 hover:underline" target="_blank" rel="noreferrer">View advertisement PDF</a></p>}
             </div>
             <ContentLinksList links={job.additionalLinks} />
           </section>

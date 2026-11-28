@@ -6,7 +6,8 @@ interface SanitizeOptions {
   allowLinks?: boolean
 }
 
-function safeHref(value: string) {
+// Allows only http(s) URLs and same-site paths; anything else (javascript:, data:) becomes .
+export function safeHref(value: string) {
   const href = value.trim()
   if (href.startsWith('/') && !href.startsWith('//')) return href
 

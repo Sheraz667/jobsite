@@ -3,7 +3,7 @@ import { ArrowUpRight, CalendarDays, FileCheck2, Image as ImageIcon, Landmark } 
 import { ContentLinksList } from '../components/ContentLinksList'
 import { ShareButton } from '../components/ShareButton'
 import { normalizeImageUrl } from '../lib/imageUrl'
-import { sanitizeRichText } from '../lib/sanitizeRichText'
+import { safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 import { sortByNewest } from '../lib/sortByNewest'
 import { usePageMeta } from '../lib/usePageMeta'
 import { useUpdates } from '../lib/updateStore'
@@ -75,13 +75,13 @@ export function AcademicUpdatesPage({ kind }: AcademicUpdatesPageProps) {
                   <h2 className="mt-2 text-xl font-bold text-slate-900">{item.title}</h2>
                   <div className="rich-article mt-2 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(item.details) }} />
                   <div className="mt-3 flex flex-wrap items-center gap-4">
-                    <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800 hover:underline">
+                    <a href={safeHref(item.sourceUrl) || undefined} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800 hover:underline">
                       Official source <ArrowUpRight className="size-4" />
                     </a>
                     <ShareButton title={`${item.title} | PakJobInfo`} text={item.department} url={shareUrl.toString()} />
                   </div>
                 </div>
-                <a href={item.actionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#013d2d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#005b3f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7d154]">
+                <a href={safeHref(item.actionUrl) || undefined} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#013d2d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#005b3f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7d154]">
                   <FileCheck2 className="size-4" />{copy.actionLabel}
                 </a>
                 <div className="sm:col-span-3"><ContentLinksList links={item.additionalLinks} /></div>

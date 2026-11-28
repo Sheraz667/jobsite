@@ -5,7 +5,7 @@ import { ShareButton } from '../components/ShareButton'
 import { useBlogs, useBlogsLoaded } from '../lib/blogStore'
 import { PageLoading } from '../components/PageLoading'
 import { NotFoundPage } from './NotFoundPage'
-import { plainTextFromRichText, sanitizeRichText } from '../lib/sanitizeRichText'
+import { plainTextFromRichText, safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 import { usePageMeta } from '../lib/usePageMeta'
 
 export function BlogDetailPage() {
@@ -65,7 +65,7 @@ export function BlogDetailPage() {
             {Object.entries(article.socialLinks).filter(([, url]) => Boolean(url)).map(([platform, url]) => (
               <a
                 key={platform}
-                href={url}
+                href={safeHref(url) || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open ${platform} profile`}

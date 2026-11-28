@@ -1,6 +1,6 @@
 import { usePageMeta } from '../lib/usePageMeta'
 import { usePages } from '../lib/pageStore'
-import { plainTextFromRichText, sanitizeRichText } from '../lib/sanitizeRichText'
+import { plainTextFromRichText, safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 
 interface StaticPageProps {
   slug: string
@@ -32,7 +32,7 @@ export function StaticPage({ slug }: StaticPageProps) {
 
         {actionHref && actionLabel && (
           <a
-            href={actionHref}
+            href={safeHref(actionHref) || undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-8 inline-flex items-center justify-center rounded-full bg-[#013d2d] px-6 py-3 text-sm font-semibold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-[#005b3f] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7d154]"
