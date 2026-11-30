@@ -282,6 +282,12 @@ const jobItem = (job) => `
               <p class="mt-1 text-sm text-slate-500">${escapeHtml(job.vacancies ?? 1)} vacancies &middot; Last date: ${escapeHtml(job.deadline)}</p>
             </li>`
 
+const updateItem = (item) => `
+            <li class="rounded-2xl border border-slate-200 bg-white p-4">
+              <a href="/${item.kind}/#update-${encodeURIComponent(item.external_id ?? item.id)}" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(item.title)}</a>
+              <p class="text-sm text-slate-600">${item.kind === 'results' ? 'Result' : 'Admission'}${item.department ? ` &middot; ${escapeHtml(item.department)}` : ''}</p>
+            </li>`
+
 const articleItem = (blog) => `
             <li class="rounded-2xl border border-slate-200 bg-white p-4">
               <a href="/blogs/${encodeURIComponent(blog.slug)}/" class="text-lg font-bold text-slate-900 hover:underline">${escapeHtml(blog.title)}</a>
@@ -311,6 +317,8 @@ addPage({
           ${heading('Jobs, admissions & results in Pakistan', 'Find the right job opportunity in Pakistan.', 'Government and private job notices, university admissions, exam results and step-by-step career guides, each with a link to the official source.')}
           <h2 class="mt-10 text-2xl font-black text-slate-900">Latest jobs</h2>
           ${list(activeJobs.slice(0, 12), jobItem, 'New jobs will be published here soon.')}
+          <h2 class="mt-10 text-2xl font-black text-slate-900">Latest admissions &amp; results</h2>
+          ${list(data.updates.slice(0, 6), updateItem, 'New admissions and results will appear here soon.')}
           <h2 class="mt-10 text-2xl font-black text-slate-900">Latest guides &amp; articles</h2>
           ${list(data.blogs.slice(0, 6), articleItem, 'New guides will be published here soon.')}
           <h2 class="mt-10 text-2xl font-black text-slate-900">Job information you can verify</h2>

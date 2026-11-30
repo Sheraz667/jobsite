@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpenText, CalendarDays } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { FadeImage } from './FadeImage'
 import { useBlogs, useBlogsLoaded } from '../lib/blogStore'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
 import { sortByNewest } from '../lib/sortByNewest'
@@ -9,40 +9,6 @@ import type { BlogArticle } from '../types.blog'
 const articleCount = 7
 // Desktop columns for the smaller cards, chosen so no card is left alone on the last row.
 const desktopColumns: Record<number, string> = { 1: 'lg:grid-cols-2', 2: 'lg:grid-cols-2', 4: 'lg:grid-cols-4' }
-
-// Image that shows a shimmer until it has loaded, then fades in.
-function FadeImage({ src, className = '', eager = false }: { src: string; className?: string; eager?: boolean }) {
-  const imageRef = useRef<HTMLImageElement>(null)
-  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>(src ? 'loading' : 'failed')
-
-  useEffect(() => {
-    const image = imageRef.current
-    if (image?.complete) setState(image.naturalWidth > 0 ? 'loaded' : 'failed')
-  }, [src])
-
-  return (
-    <div className={`media-frame ${state !== 'loading' ? 'is-loaded' : ''} ${className}`}>
-      <div className="media-skeleton" aria-hidden="true" />
-      {state === 'failed' ? (
-        // Missing or broken thumbnail: show a calm brand placeholder instead of a broken image.
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100 text-[#005b3f]/40" aria-hidden="true">
-          <BookOpenText className="h-10 w-10" />
-        </div>
-      ) : (
-        <img
-          ref={imageRef}
-          src={src}
-          alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          onLoad={() => setState('loaded')}
-          onError={() => setState('failed')}
-          className="media-img h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      )}
-    </div>
-  )
-}
 
 function Excerpt({ html, className }: { html: string; className: string }) {
   return <div className={`rich-article rich-preview ${className}`} dangerouslySetInnerHTML={{ __html: sanitizeRichText(html, { allowLinks: false }) }} />

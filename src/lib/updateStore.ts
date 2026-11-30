@@ -18,6 +18,7 @@ function readStoredUpdates(): AcademicUpdate[] {
 }
 
 let updateSnapshot = isSupabaseConfigured ? [] : readStoredUpdates()
+let updatesLoaded = !isSupabaseConfigured
 
 function notify() {
   listeners.forEach((listener) => listener())
@@ -45,11 +46,24 @@ export function useUpdates() {
   )
 }
 
+export function useUpdatesLoaded() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => updatesLoaded,
+    () => !isSupabaseConfigured,
+  )
+}
+
 export async function reloadUpdates() {
   if (!isSupabaseConfigured) return
   const { data, error } = await supabase.from('academic_updates').select('*').order('created_at', { ascending: false })
+  updatesLoaded = true
   if (error) {
     console.error('Admissions/results load failed:', error.message)
+    notify()
     return
   }
   updateSnapshot = (data ?? []).map((row) => ({

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { JobCard } from '../components/JobCard'
 import { HomeArticles } from '../components/HomeArticles'
+import { HomeUpdates } from '../components/HomeUpdates'
 import { useCategories } from '../lib/categoryStore'
 import { isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs } from '../lib/jobStore'
@@ -141,6 +142,8 @@ export function HomePage() {
           </div>
         </section>
       )}
+
+      <HomeUpdates />
 
       <HomeArticles />
 
