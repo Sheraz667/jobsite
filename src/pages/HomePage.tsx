@@ -1,14 +1,13 @@
-import { ArrowRight, BookOpenText, Building2, CalendarClock, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { Building2, CalendarClock, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { JobCard } from '../components/JobCard'
-import { useBlogs } from '../lib/blogStore'
+import { HomeArticles } from '../components/HomeArticles'
 import { useCategories } from '../lib/categoryStore'
 import { isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs } from '../lib/jobStore'
 import { pakistanProvinces } from '../lib/provinces'
 import { sortByNewest } from '../lib/sortByNewest'
-import { sanitizeRichText } from '../lib/sanitizeRichText'
 import heroImage from '../assets/logo/hero.webp'
 import { usePageMeta } from '../lib/usePageMeta'
 
@@ -39,7 +38,6 @@ export function HomePage() {
   const navigate = useNavigate()
   const jobs = useJobs()
   const categories = useCategories()
-  const articles = sortByNewest(useBlogs().filter((article) => article.status === 'Published')).slice(0, 3)
   const publicJobs = sortByNewest(jobs.filter((job) => !isJobUnavailable(job)))
   const governmentJobs = publicJobs.filter((job) => job.category === 'government').slice(0, 3)
   const privateJobs = publicJobs.filter((job) => job.category !== 'government').slice(0, 3)
@@ -144,6 +142,8 @@ export function HomePage() {
         </section>
       )}
 
+      <HomeArticles />
+
       {(governmentJobs.length > 0 || deadlines.length > 0) && (
         <section className="relative isolate overflow-hidden py-12">
           <div className="moon-section jobs-information-backdrop" aria-hidden="true" />
@@ -217,32 +217,6 @@ export function HomePage() {
             <div className="grid gap-6 lg:grid-cols-3">
               {privateJobs.map((job) => (
                 <JobCard key={job.id} job={job} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {articles.length > 0 && (
-        <section className="bg-white py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#005b3f]"><BookOpenText className="h-4 w-4" /> Career guides</p>
-                <h2 className="mt-2 text-3xl font-black text-slate-900">Latest guides & articles</h2>
-              </div>
-              <Link to="/blogs/" className="text-sm font-semibold text-[#005b3f]">Read all guides</Link>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((article) => (
-                <Link key={article.id} to={`/blogs/${article.slug}/`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                  {article.thumbnailUrl && <img src={article.thumbnailUrl} alt="" loading="lazy" className="h-44 w-full object-cover" />}
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-slate-900">{article.title}</h3>
-                    <div className="rich-article rich-preview mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]">Read guide <ArrowRight className="h-4 w-4" /></span>
-                  </div>
-                </Link>
               ))}
             </div>
           </div>
