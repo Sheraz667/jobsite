@@ -315,6 +315,7 @@ addPage({
   structuredData: [{ '@context': 'https://schema.org', ...organization }],
   main: `
           ${heading('Jobs, admissions & results in Pakistan', 'Find the right job opportunity in Pakistan.', 'Government and private job notices, university admissions, exam results and step-by-step career guides, each with a link to the official source.')}
+          <nav aria-label="Browse the website" class="mt-6 flex flex-wrap gap-2">${linkList([...data.categories.map((category) => [categoryPath(category.slug), category.name]), ['/admissions', 'Admissions'], ['/results', 'Results'], ['/blogs', 'Career guides']], 'rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#013d2d] hover:underline')}</nav>
           <h2 class="mt-10 text-2xl font-black text-slate-900">Latest jobs</h2>
           ${list(activeJobs.slice(0, 12), jobItem, 'New jobs will be published here soon.')}
           <h2 class="mt-10 text-2xl font-black text-slate-900">Latest admissions &amp; results</h2>

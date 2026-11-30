@@ -1,6 +1,7 @@
 import { AlignCenter, AlignLeft, AlignRight, Bold, Heading2, Heading3, Highlighter, Italic, Link2, List, ListOrdered, Underline } from 'lucide-react'
 import type { ClipboardEvent, ComponentType, MouseEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { InternalLinkPicker } from './InternalLinkPicker'
 import { sanitizeRichText } from '../lib/sanitizeRichText'
 
 interface RichTextEditorProps {
@@ -135,8 +136,8 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
     setLinkPanelOpen(true)
   }
 
-  const applyLink = () => {
-    const trimmedHref = linkHref.trim()
+  const applyLink = (href: string = linkHref) => {
+    const trimmedHref = href.trim()
     if (!(trimmedHref.startsWith('/') && !trimmedHref.startsWith('//')) && !/^https?:\/\//i.test(trimmedHref)) {
       setLinkError('Use an internal path like /jobs or a full http:// or https:// link.')
       return
@@ -222,7 +223,9 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
         className="rich-text-editor rich-article min-h-64 rounded-b-xl p-4 text-sm leading-7 text-slate-800 outline-none"
       />
       {linkPanelOpen && (
-        <div className="flex flex-col gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 p-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {/* Linking to our own pages: pick one and the link is added straight away. */}
+          <InternalLinkPicker onPick={(option) => { setLinkHref(option.url); applyLink(option.url) }} className="sm:basis-full" />
           <label className="sr-only" htmlFor="article-link-url">Internal path or external URL</label>
           <input
             ref={linkInputRef}
@@ -234,7 +237,7 @@ export function RichTextEditor({ value, onChange, label = 'Rich text content', a
             placeholder="/jobs or https://example.com"
             className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#005b3f]"
           />
-          <button type="button" onClick={applyLink} className="rounded-lg bg-[#013d2d] px-3 py-2 text-sm font-semibold text-white hover:bg-[#005b3f]">Add link</button>
+          <button type="button" onClick={() => applyLink()} className="rounded-lg bg-[#013d2d] px-3 py-2 text-sm font-semibold text-white hover:bg-[#005b3f]">Add link</button>
           <button type="button" onClick={() => { setLinkPanelOpen(false); setLinkError('') }} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
           {linkError && <p role="alert" className="text-sm text-red-700 sm:basis-full">{linkError}</p>}
         </div>

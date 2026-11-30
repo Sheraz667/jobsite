@@ -2,6 +2,7 @@ import { Activity, ArrowLeft, ArrowRight, BookOpenText, BriefcaseBusiness, Check
 import { useEffect, useState } from 'react'
 import { RichTextEditor } from '../components/RichTextEditor'
 import { TurnstileWidget, turnstileSiteKey } from '../components/TurnstileWidget'
+import { InternalLinkPicker } from '../components/InternalLinkPicker'
 import { ContentLinksEditor } from '../components/ContentLinksEditor'
 import { deleteCategory, reloadCategories, saveCategory, useCategories } from '../lib/categoryStore'
 import { reloadBlogs, saveBlogs, useBlogs } from '../lib/blogStore'
@@ -1354,8 +1355,14 @@ export function AdminDashboardPage() {
               </label>
             )}
             <label className="block text-sm font-semibold text-slate-700">URL
-              <input type={selectedFooterGroup === 'social' || footerLinkForm.type === 'external' ? 'url' : 'text'} value={footerLinkForm.url} onChange={(event) => { setFooterLinkForm((current) => ({ ...current, url: event.target.value })); setFooterLinkSaved(false) }} placeholder={selectedFooterGroup === 'social' || footerLinkForm.type === 'external' ? 'https://example.com' : '/about'} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700" />
+              <input type={selectedFooterGroup === 'social' || footerLinkForm.type === 'external' ? 'url' : 'text'} value={footerLinkForm.url} onChange={(event) => { setFooterLinkForm((current) => ({ ...current, url: event.target.value })); setFooterLinkSaved(false) }} placeholder={selectedFooterGroup === 'social' || footerLinkForm.type === 'external' ? 'https://example.com' : '/about/'} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700" />
             </label>
+            {selectedFooterGroup !== 'social' && footerLinkForm.type === 'internal' && (
+              <InternalLinkPicker
+                className="w-full"
+                onPick={(option) => { setFooterLinkForm((current) => ({ ...current, url: option.url, label: current.label.trim() ? current.label : option.label })); setFooterLinkSaved(false) }}
+              />
+            )}
             <label className="block text-sm font-semibold text-slate-700">Display order
               <input type="number" min="0" step="1" value={footerLinkForm.sortOrder} onChange={(event) => setFooterLinkForm((current) => ({ ...current, sortOrder: Number(event.target.value) }))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700" />
             </label>
