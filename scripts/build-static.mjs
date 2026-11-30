@@ -486,7 +486,7 @@ for (const blog of data.blogs) {
     ],
     main: `
           <article>
-            <p class="text-sm text-slate-500">${escapeHtml(day(blog.updated_at || blog.created_at))}</p>
+            <p class="text-sm text-slate-500">Published ${escapeHtml(day(blog.created_at))}${day(blog.updated_at) > day(blog.created_at) ? ` · Updated ${escapeHtml(day(blog.updated_at))}` : ''}</p>
             <h1 class="mt-2 text-3xl font-black leading-tight text-slate-900">${escapeHtml(blog.title)}</h1>
             <div class="rich-article mt-4 text-lg leading-8 text-slate-600">${sanitizeRichText(blog.excerpt, { allowLinks: false })}</div>
             <div class="rich-article mt-8 text-base leading-8 text-slate-700">${sanitizeRichText(blog.content)}</div>

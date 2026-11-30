@@ -31,7 +31,7 @@ export function BlogDetailPage() {
     <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <Link to="/blogs/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#005b3f]"><ArrowLeft className="h-4 w-4" /> All articles</Link>
       <header>
-        <p className="flex items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> {article.updatedAt}</p>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> Published {article.createdAt}{article.updatedAt > article.createdAt && <span>· Updated {article.updatedAt}</span>}</p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
           <h1 className="min-w-0 break-words text-2xl font-black leading-tight text-slate-900 sm:text-4xl">{article.title}</h1>
           <ShareButton title={`${article.title} | PakJobInfo`} text={plainTextFromRichText(article.excerpt)} />

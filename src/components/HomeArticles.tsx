@@ -60,7 +60,7 @@ function FeaturedArticle({ article }: { article: BlogArticle }) {
         <h3 className="mt-4 text-2xl font-black leading-tight text-slate-900 sm:text-3xl">{article.title}</h3>
         <Excerpt html={article.excerpt} className="mt-3 line-clamp-4 text-base leading-7 text-slate-600" />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> {article.updatedAt}</span>
+          <span className="inline-flex items-center gap-2 text-sm text-slate-500"><CalendarDays className="h-4 w-4" /> {article.createdAt}</span>
           <span className="inline-flex items-center gap-2 rounded-full bg-[#013d2d] px-5 py-2.5 text-sm font-semibold text-white transition group-hover:bg-[#005b3f]">
             Read guide <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </span>
@@ -78,7 +78,7 @@ function ArticleCard({ article }: { article: BlogArticle }) {
     >
       <FadeImage src={article.thumbnailUrl} className="aspect-square w-24 shrink-0 rounded-xl sm:aspect-[16/10] sm:w-full sm:rounded-none" />
       <div className="flex min-w-0 flex-1 flex-col sm:p-5">
-        <span className="text-xs font-semibold text-[#005b3f]">{article.updatedAt}</span>
+        <span className="text-xs font-semibold text-[#005b3f]">{article.createdAt}</span>
         <h3 className="mt-1 line-clamp-3 font-bold leading-snug text-slate-900 sm:mt-2 sm:text-lg">{article.title}</h3>
         <div className="hidden sm:block">
           <Excerpt html={article.excerpt} className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600" />
