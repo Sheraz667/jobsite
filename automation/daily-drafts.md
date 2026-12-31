@@ -7,6 +7,17 @@ for government and private jobs, admissions and results. Everything you submit i
 Accuracy matters more than volume: a wrong last date makes people miss real jobs. When you are
 not sure of a fact, leave the job out.
 
+## 0. Setup
+
+```bash
+npm ci                     # only if node_modules is missing
+test -n "$AI_DRAFTS_TOKEN" || echo "AI_DRAFTS_TOKEN is not set"
+export NODE_EXTRA_CA_CERTS="$PWD/automation/certs/official-sites-intermediates.pem"
+```
+
+If `AI_DRAFTS_TOKEN` is not set, stop and report that it must be added to the cloud environment's
+environment variables (it is not something you can fix).
+
 ## 1. See what already exists
 
 ```bash
@@ -27,6 +38,20 @@ Check these, newest announcements first:
 | PPSC (Punjab) | https://www.ppsc.gop.pk |
 | SPSC (Sindh) | https://www.spsc.gov.pk |
 | NTS | https://www.nts.org.pk |
+
+How to read them: use the page reader, which prints the readable text and every link (advertisement
+PDFs and images listed first), and saves PDFs or images with `--save`:
+
+```bash
+node scripts/ai-drafts/fetch-page.mjs https://njp.gov.pk/jobs/live
+node scripts/ai-drafts/fetch-page.mjs "<pdf or image link>" --save ad-1.pdf
+```
+
+NJP and FPSC send an incomplete certificate chain; `NODE_EXTRA_CA_CERTS` from step 0 supplies the
+missing official intermediates, so certificate checks stay fully on. **Never disable certificate
+verification** (no `-k`, `--insecure` or `NODE_TLS_REJECT_UNAUTHORIZED=0`). If a site still cannot be
+reached (PPSC may refuse connections from outside Pakistan), skip it, use the others, and name it
+in the report. PPSC jobs are often also listed on NJP.
 
 Rules:
 - Use **only** the organisation's own website or its official advertisement (PDF or image on the

@@ -26,3 +26,8 @@ dist-ssr
 # AI draft task working files
 existing.json
 drafts.json
+ad-*.pdf
+ad-*.jpg
+ad-*.jpeg
+ad-*.png
+ad-*.webp
