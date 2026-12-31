@@ -18,8 +18,8 @@ export function BlogDetailPage() {
     : []
 
   usePageMeta({
-    title: article ? `${article.title} | PakJobInfo` : 'Career article | PakJobInfo',
-    description: article ? plainTextFromRichText(article.excerpt) : 'Career guides and information from PakJobInfo.',
+    title: article ? article.seoTitle || `${article.title} | PakJobInfo` : 'Career article | PakJobInfo',
+    description: article ? article.seoDescription || plainTextFromRichText(article.excerpt) : 'Career guides and information from PakJobInfo.',
     image: article?.thumbnailUrl,
     type: 'article',
     robots: article || !blogsLoaded ? 'index,follow' : 'noindex,follow',

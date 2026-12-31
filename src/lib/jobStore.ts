@@ -57,6 +57,7 @@ function fromDatabaseRow(row: Record<string, unknown>): Job {
     seoDescription: String(row.seo_description ?? ''),
     seoKeywords: Array.isArray(row.seo_keywords) ? row.seo_keywords.map(String) : [],
     featured: Boolean(row.featured),
+    aiGenerated: Boolean(row.ai_generated),
     publishedAt: row.published_at ? String(row.published_at).slice(0, 10) : undefined,
     createdAt: String(row.created_at ?? now).slice(0, 10),
     updatedAt: String(row.updated_at ?? now).slice(0, 10),

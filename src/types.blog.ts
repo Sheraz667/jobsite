@@ -14,6 +14,10 @@ export interface BlogArticle {
   relatedArticleIds?: string[]
   socialLinks?: Partial<Record<BlogSocialPlatform, string>>
   status: BlogStatus
+  seoTitle?: string
+  seoDescription?: string
+  seoKeywords?: string[]
+  aiGenerated?: boolean
   createdAt: string
   updatedAt: string
 }

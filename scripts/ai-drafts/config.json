@@ -1,0 +1,5 @@
+{
+  "note": "Public values: the same URL and anon key ship in the website bundle. The secret AI_DRAFTS_TOKEN is never stored here.",
+  "supabaseUrl": "https://ovapiwplnswxugfhvfol.supabase.co",
+  "supabaseAnonKey": "sb_publishable_rqXdSYshi2RjFYJj6gH58A_WksKmF1_"
+}

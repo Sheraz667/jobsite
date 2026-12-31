@@ -61,6 +61,10 @@ export async function reloadBlogs() {
       ? row.social_links as BlogArticle['socialLinks']
       : undefined,
     status: String(row.status) as BlogArticle['status'],
+    seoTitle: row.seo_title ? String(row.seo_title) : undefined,
+    seoDescription: row.seo_description ? String(row.seo_description) : undefined,
+    seoKeywords: Array.isArray(row.seo_keywords) ? row.seo_keywords.map(String) : [],
+    aiGenerated: Boolean(row.ai_generated),
     createdAt: String(row.created_at).slice(0, 10),
     updatedAt: String(row.updated_at).slice(0, 10),
   }))
@@ -116,6 +120,9 @@ export function saveBlogs(update: BlogArticle[] | ((current: BlogArticle[]) => B
         related_article_ids: blog.relatedArticleIds ?? [],
         social_links: blog.socialLinks ?? {},
         status: blog.status,
+        seo_title: blog.seoTitle || null,
+        seo_description: blog.seoDescription || null,
+        seo_keywords: blog.seoKeywords ?? [],
         updated_at: blog.updatedAt,
       }, { onConflict: 'external_id' })),
       ...previous.filter((blog) => !nextIds.has(blog.id)).map((blog) => supabase.from('blogs').delete().eq('external_id', blog.id)),

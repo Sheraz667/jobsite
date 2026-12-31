@@ -4,6 +4,8 @@ import { RichTextEditor } from '../components/RichTextEditor'
 import { TurnstileWidget, turnstileSiteKey } from '../components/TurnstileWidget'
 import { InternalLinkPicker } from '../components/InternalLinkPicker'
 import { ContentLinksEditor } from '../components/ContentLinksEditor'
+import { SeoFields } from '../components/SeoFields'
+import { keywordsFromText } from '../lib/seo'
 import { deleteCategory, reloadCategories, saveCategory, useCategories } from '../lib/categoryStore'
 import { reloadBlogs, saveBlogs, useBlogs } from '../lib/blogStore'
 import { normalizeImageUrl } from '../lib/imageUrl'
@@ -44,6 +46,9 @@ const formDefaults = {
   vacancies: '5',
   deadline: '2026-12-30',
   status: 'Draft' as JobStatus,
+  seoTitle: '',
+  seoDescription: '',
+  seoKeywords: '',
 }
 
 const blogFormDefaults = {
@@ -51,6 +56,9 @@ const blogFormDefaults = {
   excerpt: '',
   content: '',
   thumbnailUrl: '',
+  seoTitle: '',
+  seoDescription: '',
+  seoKeywords: '',
   socialLinks: {
     pinterest: '',
     tiktok: '',
@@ -83,6 +91,36 @@ const sponsorFormDefaults = {
 const updateFormDefaults = { title: '', department: '', details: '', thumbnailUrl: '', sourceUrl: '', actionUrl: '' }
 
 type SponsorExpiryOption = '' | '3' | '7' | '10'
+
+// Automatic SEO text for a job, used whenever the admin leaves the SEO fields empty.
+function automaticJobSeo(form: { title: string; department: string; category: string; city: string; province: string; vacancies: string; deadline: string }, categories: CategoryDefinition[]) {
+  const categoryName = categories.find((category) => category.slug === form.category)?.name ?? 'Jobs'
+  const area = [form.city.trim(), form.province.trim()].filter(Boolean).join(', ')
+  return {
+    title: `${form.title || 'New Job'} | ${categoryName} in Pakistan | PakJobInfo`,
+    description: `${categoryName}${area ? ` in ${area}` : ''}: ${form.title || 'Job opening'} at ${form.department || 'the department'}. ${form.vacancies} vacancies; deadline ${form.deadline}. Check eligibility and official application details.`,
+    keywords: ['job', 'pakistan', form.category],
+  }
+}
+
+// SEO values to show when editing a job: custom text is kept, automatic text is left empty so it
+// keeps following the title and dates.
+function jobSeoFormValues(job: Job, categories: CategoryDefinition[]) {
+  const automatic = automaticJobSeo({ title: job.title, department: job.department, category: job.category, city: job.city, province: job.province, vacancies: String(job.vacancies), deadline: job.deadline }, categories)
+  const legacyTitle = job.seoTitle?.endsWith('| Pakistan Jobs Portal')
+  const legacyDescription = job.seoDescription === 'Professional job opening from Pakistan Jobs Portal.'
+  const keywords = (job.seoKeywords ?? []).join(', ')
+  return {
+    seoTitle: job.seoTitle && job.seoTitle !== automatic.title && !legacyTitle ? job.seoTitle : '',
+    seoDescription: job.seoDescription && job.seoDescription !== automatic.description && !legacyDescription ? job.seoDescription : '',
+    seoKeywords: keywords === automatic.keywords.join(', ') ? '' : keywords,
+  }
+}
+
+// Marks drafts written by the daily Claude task, so they are checked before publishing.
+function AiDraftBadge() {
+  return <span title="Written by the daily AI task. Check the dates and details against the official source before publishing." className="mr-2 inline-flex translate-y-[-2px] items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-violet-800">AI draft</span>
+}
 
 export function AdminDashboardPage() {
   usePageMeta({ title: 'Admin dashboard | PakJobInfo', description: 'PakJobInfo administrator dashboard.', robots: 'noindex,nofollow' })
@@ -672,11 +710,13 @@ export function AdminDashboardPage() {
     }
 
     setFormError('')
-    const jobArea = [formData.city.trim(), formData.province.trim()].filter(Boolean).join(', ')
+    const previousJob = editingId ? jobsList.find((job) => job.id === editingId) : undefined
+    const automaticSeo = automaticJobSeo(formData, categoriesList)
     const nextJob: Job = {
       id: editingId ?? `job-${Date.now()}`,
       title: formData.title || 'New Job Opening',
-      slug: (formData.title || 'new-job-opening').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      // Keep the URL of an existing job stable when it is edited, so shared and indexed links keep working.
+      slug: previousJob?.slug || (formData.title || 'new-job-opening').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       department: formData.department || 'Department Name',
       category: formData.category as Job['category'],
       categoryLabel: categoriesList.find((category) => category.slug === formData.category)?.name ?? 'Government Jobs',
@@ -700,9 +740,10 @@ export function AdminDashboardPage() {
       officialApplyUrl: formData.officialApplyUrl,
       officialSourceUrl: formData.officialSourceUrl,
       additionalLinks: additionalLinks.map((link) => ({ ...link, label: link.label.trim(), url: link.url.trim() })),
-      seoTitle: `${formData.title || 'New Job'} | ${categoriesList.find((category) => category.slug === formData.category)?.name ?? 'Jobs'} in Pakistan | PakJobInfo`,
-      seoDescription: `${categoriesList.find((category) => category.slug === formData.category)?.name ?? 'Jobs'}${jobArea ? ` in ${jobArea}` : ''}: ${formData.title || 'Job opening'} at ${formData.department || 'the department'}. ${formData.vacancies} vacancies; deadline ${formData.deadline}. Check eligibility and official application details.`,
-      seoKeywords: ['job', 'pakistan', formData.category],
+      // Use the SEO text written in the form (by the admin or an AI draft); fall back to automatic text.
+      seoTitle: formData.seoTitle.trim() || automaticSeo.title,
+      seoDescription: formData.seoDescription.trim() || automaticSeo.description,
+      seoKeywords: keywordsFromText(formData.seoKeywords).length ? keywordsFromText(formData.seoKeywords) : automaticSeo.keywords,
       publishedAt: status === 'Published' ? new Date().toISOString().slice(0, 10) : undefined,
       createdAt: editingId ? jobsList.find((job) => job.id === editingId)?.createdAt ?? new Date().toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
       updatedAt: new Date().toISOString().slice(0, 10),
@@ -766,6 +807,10 @@ export function AdminDashboardPage() {
       thumbnailUrl: normalizeImageUrl(blogForm.thumbnailUrl) || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=960&q=65',
       socialLinks: Object.fromEntries(Object.entries(blogForm.socialLinks).filter(([, value]) => value.trim())) as BlogArticle['socialLinks'],
       additionalLinks: additionalLinks.map((link) => ({ ...link, label: link.label.trim(), url: link.url.trim() })),
+      seoTitle: blogForm.seoTitle.trim() || undefined,
+      seoDescription: blogForm.seoDescription.trim() || undefined,
+      seoKeywords: keywordsFromText(blogForm.seoKeywords),
+      aiGenerated: previousBlog?.aiGenerated,
       relatedArticleIds: blogRelatedArticleIds.filter((id) => id !== blogId && blogsList.some((blog) => blog.id === id && blog.status === 'Published')),
       status,
       createdAt: previousBlog?.createdAt ?? now,
@@ -901,6 +946,8 @@ export function AdminDashboardPage() {
     sponsors: 'Manage sponsored placements and their visibility.',
     footer: 'Edit Quick links, Company, Legal, and social links in the footer.',
   }
+  const aiJobDrafts = jobsList.filter((job) => job.aiGenerated && job.status === 'Draft').length
+  const aiBlogDrafts = blogsList.filter((blog) => blog.aiGenerated && blog.status === 'Draft').length
   const sectionStats = activeSection === 'jobs'
     ? jobStats
     : activeSection === 'blogs'
@@ -936,6 +983,15 @@ export function AdminDashboardPage() {
         </button>
       </header>
 
+      {(aiJobDrafts > 0 || aiBlogDrafts > 0) && (
+        <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+          <span><strong>AI drafts waiting for review:</strong> {aiJobDrafts} job{aiJobDrafts === 1 ? '' : 's'}, {aiBlogDrafts} article{aiBlogDrafts === 1 ? '' : 's'}. Check each one against its official source, then publish.</span>
+          <span className="flex gap-2">
+            {aiJobDrafts > 0 && <button type="button" onClick={() => setActiveSection('jobs')} className="rounded-lg bg-violet-700 px-3 py-1.5 font-semibold text-white hover:bg-violet-800">Review jobs</button>}
+            {aiBlogDrafts > 0 && <button type="button" onClick={() => setActiveSection('blogs')} className="rounded-lg border border-violet-300 bg-white px-3 py-1.5 font-semibold text-violet-800 hover:bg-violet-100">Review articles</button>}
+          </span>
+        </div>
+      )}
       <div className={`mb-7 grid grid-cols-2 gap-3 ${activeSection === 'jobs' ? 'sm:grid-cols-3 xl:grid-cols-6' : 'sm:grid-cols-3'}`}>
         {sectionStats.map(([label, value]) => {
           const StatIcon = label === 'Active' || label === 'Published' ? CheckCircle2 : label === 'Expired' || label === 'Closed' ? Clock3 : label === 'Drafts' ? FileText : Activity
@@ -1013,6 +1069,13 @@ export function AdminDashboardPage() {
                 <input type="url" value={formData.officialApplyUrl} onChange={(event) => { handleFieldChange('officialApplyUrl', event.target.value); setFormError('') }} placeholder="https://official-site.gov.pk/apply" className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 outline-none focus:border-blue-500" />
               </label>
             </div>
+            <SeoFields
+              values={{ seoTitle: formData.seoTitle, seoDescription: formData.seoDescription, seoKeywords: formData.seoKeywords }}
+              onChange={(patch) => setFormData((current) => ({ ...current, ...patch }))}
+              fallbackTitle={automaticJobSeo(formData, categoriesList).title}
+              fallbackDescription={automaticJobSeo(formData, categoriesList).description}
+              path={`/jobs/${(editingId ? jobsList.find((job) => job.id === editingId)?.slug : undefined) ?? (formData.title || 'new-job').toLowerCase().replace(/[^a-z0-9]+/g, '-')}/`}
+            />
             <ContentLinksEditor links={jobAdditionalLinks} onChange={setJobAdditionalLinks} />
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-slate-700">
@@ -1138,11 +1201,11 @@ export function AdminDashboardPage() {
               <div key={job.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-lg font-bold text-slate-900">{job.title}</p>
+                    <p className="text-lg font-bold text-slate-900">{job.aiGenerated && job.status === 'Draft' && <AiDraftBadge />}{job.title}</p>
                     <p className="text-sm text-slate-600">{job.department} • {isJobDeadlinePassed(job, today) ? 'Expired' : job.status}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => { setEditingId(job.id); setFormData({ title: job.title, department: job.department, category: job.category, description: job.description, thumbnailUrl: job.thumbnailUrl, officialSourceUrl: job.officialSourceUrl, officialApplyUrl: job.officialApplyUrl, province: job.province, city: job.city, qualification: job.qualification, domicile: job.domicile ?? '', bpsGrade: job.bpsGrade ?? '', employmentType: job.employmentType ?? '', vacancies: String(job.vacancies), deadline: job.deadline, status: job.status, ...getJobOptionalFormValues(job) }); setJobAdditionalLinks(job.additionalLinks ?? []); setPreviewMode(false) }} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                    <button onClick={() => { setEditingId(job.id); setFormData({ title: job.title, department: job.department, category: job.category, description: job.description, thumbnailUrl: job.thumbnailUrl, officialSourceUrl: job.officialSourceUrl, officialApplyUrl: job.officialApplyUrl, province: job.province, city: job.city, qualification: job.qualification, domicile: job.domicile ?? '', bpsGrade: job.bpsGrade ?? '', employmentType: job.employmentType ?? '', vacancies: String(job.vacancies), deadline: job.deadline, status: job.status, ...getJobOptionalFormValues(job), ...jobSeoFormValues(job, categoriesList) }); setJobAdditionalLinks(job.additionalLinks ?? []); setPreviewMode(false) }} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
                       <PencilLine className="h-3.5 w-3.5" /> Edit
                     </button>
                     <button onClick={() => handleClose(job.id)} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
@@ -1435,6 +1498,13 @@ export function AdminDashboardPage() {
               ))}
               </div>
             </fieldset>
+            <SeoFields
+              values={{ seoTitle: blogForm.seoTitle, seoDescription: blogForm.seoDescription, seoKeywords: blogForm.seoKeywords }}
+              onChange={(patch) => setBlogForm((current) => ({ ...current, ...patch }))}
+              fallbackTitle={`${blogForm.title.trim() || 'Article title'} | PakJobInfo`}
+              fallbackDescription={plainTextFromRichText(blogForm.excerpt) || 'The short summary is used as the description.'}
+              path={`/blogs/${(editingBlogId ? blogsList.find((blog) => blog.id === editingBlogId)?.slug : undefined) ?? (blogForm.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'new-article')}/`}
+            />
             <ContentLinksEditor links={blogAdditionalLinks} onChange={setBlogAdditionalLinks} />
             <fieldset className="rounded-xl border border-slate-200 p-4">
               <legend className="px-1 text-sm font-semibold text-slate-700">Related articles (optional)</legend>
@@ -1483,11 +1553,11 @@ export function AdminDashboardPage() {
               <article key={blog.id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
                 <img src={blog.thumbnailUrl} alt="" className="h-20 w-full rounded-xl object-cover sm:w-28" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-slate-900">{blog.title}</h3>
+                  <h3 className="font-bold text-slate-900">{blog.aiGenerated && blog.status === 'Draft' && <AiDraftBadge />}{blog.title}</h3>
                   <p className="text-sm text-slate-600">{blog.status} · {blog.updatedAt}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => { setEditingBlogId(blog.id); setBlogForm({ title: blog.title, excerpt: blog.excerpt, content: blog.content, thumbnailUrl: blog.thumbnailUrl, socialLinks: { ...blogFormDefaults.socialLinks, ...blog.socialLinks } }); setBlogAdditionalLinks(blog.additionalLinks ?? []); setBlogRelatedArticleIds((blog.relatedArticleIds ?? []).filter((id) => blogsList.some((candidate) => candidate.id === id && candidate.status === 'Published' && candidate.id !== blog.id))); setBlogStatus(blog.status); setBlogError('') }} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Edit</button>
+                  <button type="button" onClick={() => { setEditingBlogId(blog.id); setBlogForm({ title: blog.title, excerpt: blog.excerpt, content: blog.content, thumbnailUrl: blog.thumbnailUrl, seoTitle: blog.seoTitle ?? '', seoDescription: blog.seoDescription ?? '', seoKeywords: (blog.seoKeywords ?? []).join(', '), socialLinks: { ...blogFormDefaults.socialLinks, ...blog.socialLinks } }); setBlogAdditionalLinks(blog.additionalLinks ?? []); setBlogRelatedArticleIds((blog.relatedArticleIds ?? []).filter((id) => blogsList.some((candidate) => candidate.id === id && candidate.status === 'Published' && candidate.id !== blog.id))); setBlogStatus(blog.status); setBlogError('') }} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Edit</button>
                   <button type="button" onClick={() => saveBlogs((current) => current.filter((item) => item.id !== blog.id))} className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700">Delete</button>
                 </div>
               </article>

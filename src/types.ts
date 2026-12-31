@@ -51,6 +51,7 @@ export interface Job {
   seoDescription: string
   seoKeywords: string[]
   featured?: boolean
+  aiGenerated?: boolean
   publishedAt?: string
   createdAt: string
   updatedAt: string

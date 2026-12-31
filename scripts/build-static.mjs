@@ -474,8 +474,8 @@ for (const blog of data.blogs) {
   const image = normalizeImageUrl(blog.thumbnail_url)
   addPage({
     route,
-    title: `${blog.title} | PakJobInfo`,
-    description: blog.excerpt || blog.content,
+    title: blog.seo_title || `${blog.title} | PakJobInfo`,
+    description: blog.seo_description || blog.excerpt || blog.content,
     type: 'article',
     image,
     structuredData: [
