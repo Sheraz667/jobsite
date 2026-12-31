@@ -20,8 +20,18 @@ export function JobsPage() {
   const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') ?? 'All')
   const [selectedProvince, setSelectedProvince] = useState(() => searchParams.get('province') ?? 'All')
 
+  // Drafts are only visible to a signed-in admin and never belong in public lists.
+  const publicJobs = useMemo(() => jobs.filter((job) => job.status !== 'Draft'), [jobs])
+  const openCount = publicJobs.filter((job) => !isJobUnavailable(job)).length
+  const closedCount = publicJobs.length - openCount
+  const requestedTab = searchParams.get('status') === 'closed' ? 'closed' : searchParams.get('status') === 'open' ? 'open' : null
+  const [tab, setTab] = useState<'open' | 'closed' | null>(requestedTab)
+  // Until the visitor picks a tab, show open jobs, or closed ones when nothing is open.
+  const activeTab = tab ?? (openCount === 0 && closedCount > 0 ? 'closed' : 'open')
+
   const filteredJobs = useMemo(() => {
-    return sortByNewest(jobs.filter((job) => !isJobUnavailable(job)).filter((job) => {
+    const inTab = publicJobs.filter((job) => (activeTab === 'open') === !isJobUnavailable(job))
+    const matching = inTab.filter((job) => {
       const matchesSearch =
         job.title.toLowerCase().includes(search.toLowerCase()) ||
         job.department.toLowerCase().includes(search.toLowerCase()) ||
@@ -31,8 +41,10 @@ export function JobsPage() {
       const matchesProvince = selectedProvince === 'All' || job.province === selectedProvince
 
       return matchesSearch && matchesCategory && matchesProvince
-    }))
-  }, [jobs, search, selectedCategory, selectedProvince])
+    })
+    // Open jobs: newest first. Closed jobs: most recently closed first.
+    return activeTab === 'open' ? sortByNewest(matching) : [...matching].sort((a, b) => b.deadline.localeCompare(a.deadline))
+  }, [publicJobs, activeTab, search, selectedCategory, selectedProvince])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -63,12 +75,26 @@ export function JobsPage() {
         </div>
       </div>
 
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Search results</p>
-          <h1 className="mt-2 text-3xl font-black text-slate-900">Latest career opportunities</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-700">Jobs</p>
+          <h1 className="mt-2 text-3xl font-black text-slate-900">{activeTab === 'open' ? 'Latest career opportunities' : 'Closed jobs'}</h1>
+          {activeTab === 'closed' && <p className="mt-1 text-sm text-slate-600">The last date for these jobs has passed. They are kept for reference and to show what each organisation usually recruits for.</p>}
         </div>
-        <p className="text-sm text-slate-600">{filteredJobs.length} jobs found</p>
+        <div role="tablist" aria-label="Job status" className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+          {([['open', 'Open jobs', openCount], ['closed', 'Closed jobs', closedCount]] as const).map(([value, label, count]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === value}
+              onClick={() => setTab(value)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${activeTab === value ? (value === 'open' ? 'bg-[#013d2d] text-white' : 'bg-red-700 text-white') : 'text-slate-600 hover:bg-slate-100'}`}
+            >
+              {label} <span className="ml-1 opacity-80">({count})</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {filteredJobs.length > 0 ? (
@@ -79,8 +105,8 @@ export function JobsPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-xl font-semibold text-slate-800">No matching jobs found.</p>
-          <p className="mt-2 text-slate-600">Adjust your filters or search term to find more opportunities.</p>
+          <p className="text-xl font-semibold text-slate-800">{activeTab === 'open' && openCount === 0 ? 'No jobs are open right now.' : 'No matching jobs found.'}</p>
+          <p className="mt-2 text-slate-600">{activeTab === 'open' && openCount === 0 ? 'New jobs are added regularly. Check back soon or browse closed jobs.' : 'Adjust your filters or search term to find more opportunities.'}</p>
         </div>
       )}
     </div>

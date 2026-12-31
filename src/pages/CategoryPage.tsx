@@ -19,6 +19,10 @@ export function CategoryPage() {
   const currentPath = `${pathname.replace(/\/+$/, '')}/`
   const category = categories.find((item) => item.slug === params.slug || categoryPath(item.slug) === currentPath)
   const publicJobs = category ? sortByNewest(jobs.filter((job) => !isJobUnavailable(job) && job.category === category.slug)) : []
+  // Jobs whose last date has passed, newest deadline first (drafts are admin-only and excluded).
+  const closedJobs = category
+    ? jobs.filter((job) => job.status !== 'Draft' && isJobUnavailable(job) && job.category === category.slug).sort((a, b) => b.deadline.localeCompare(a.deadline)).slice(0, 6)
+    : []
 
   usePageMeta({
     title: `${category?.name ?? 'Jobs'} in Pakistan | PakJobInfo`,
@@ -52,8 +56,24 @@ export function CategoryPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-xl font-semibold text-slate-800">No jobs are available in this category right now.</p>
+          <p className="text-xl font-semibold text-slate-800">No jobs are open in this category right now.</p>
+          <p className="mt-2 text-slate-600">New jobs are added regularly.{closedJobs.length > 0 && ' Recently closed jobs are listed below for reference.'}</p>
         </div>
+      )}
+
+      {closedJobs.length > 0 && (
+        <section aria-labelledby="closed-jobs-heading" className="mt-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-700">Closed</p>
+              <h2 id="closed-jobs-heading" className="mt-1 text-2xl font-black text-slate-900">Recently closed {category.name.toLowerCase()}</h2>
+            </div>
+            <Link to="/jobs/?status=closed" className="text-sm font-semibold text-[#005b3f] hover:underline">All closed jobs</Link>
+          </div>
+          <div className="grid gap-6 opacity-90 md:grid-cols-2 xl:grid-cols-3">
+            {closedJobs.map((job) => <JobCard key={job.id} job={job} />)}
+          </div>
+        </section>
       )}
     </div>
   )

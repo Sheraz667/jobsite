@@ -299,6 +299,7 @@ const list = (items, render, empty) => items.length
   : `<p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">${escapeHtml(empty)}</p>`
 
 const activeJobs = data.jobs.filter((job) => !isJobUnavailable(job))
+const closedJobs = data.jobs.filter((job) => isJobUnavailable(job) && job.status !== 'Draft').sort((a, b) => String(b.deadline).localeCompare(String(a.deadline)))
 const organization = { '@type': 'Organization', name: siteName, url: `${siteUrl}/`, logo: `${siteUrl}/icon-512.png` }
 const breadcrumbs = (items) => ({
   '@context': 'https://schema.org',
@@ -331,7 +332,7 @@ addPage({
   route: '/jobs',
   title: 'Latest Government & Private Jobs in Pakistan | PakJobInfo',
   description: 'Search new government jobs, private jobs and internships in Pakistan. Check eligibility, locations, vacancies, deadlines and official application links.',
-  main: `${heading('Jobs', 'Latest career opportunities')}${list(activeJobs, jobItem, 'No jobs are open right now. Please check back soon.')}`,
+  main: `${heading('Jobs', 'Latest career opportunities')}${list(activeJobs, jobItem, 'No jobs are open right now. Please check back soon.')}${closedJobs.length ? `<h2 class="mt-10 text-2xl font-black text-slate-900">Closed jobs</h2><p class="mt-2 text-slate-600">The last date for these jobs has passed.</p>${list(closedJobs.slice(0, 24), jobItem, '')}` : ''}`,
 })
 
 addPage({
