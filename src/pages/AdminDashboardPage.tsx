@@ -136,6 +136,9 @@ export function AdminDashboardPage() {
   const footerLinks = useFooterLinks()
   const [loginForm, setLoginForm] = useState({ email: '', password: '' })
   const [failedLoginAttempts, setFailedLoginAttempts] = useState(0)
+  const [jobListFilter, setJobListFilter] = useState<'drafts' | 'all' | 'open' | 'closed' | 'draft-all'>('all')
+  const [jobListSearch, setJobListSearch] = useState('')
+  const [jobListLimit, setJobListLimit] = useState(20)
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaWidgetKey, setCaptchaWidgetKey] = useState(0)
   const [showForgotPassword, setShowForgotPassword] = useState(false)
@@ -948,6 +951,20 @@ export function AdminDashboardPage() {
   }
   const aiJobDrafts = jobsList.filter((job) => job.aiGenerated && job.status === 'Draft').length
   const aiBlogDrafts = blogsList.filter((blog) => blog.aiGenerated && blog.status === 'Draft').length
+  const jobSearchText = jobListSearch.trim().toLowerCase()
+  const visibleAdminJobs = jobsList.filter((job) => {
+    const matchesFilter = jobListFilter === 'all'
+      || (jobListFilter === 'drafts' && job.aiGenerated && job.status === 'Draft')
+      || (jobListFilter === 'draft-all' && job.status === 'Draft')
+      || (jobListFilter === 'open' && job.status !== 'Draft' && !isJobUnavailable(job, today))
+      || (jobListFilter === 'closed' && job.status !== 'Draft' && isJobUnavailable(job, today))
+    return matchesFilter && (!jobSearchText || `${job.title} ${job.department}`.toLowerCase().includes(jobSearchText))
+  })
+  // Opens a section and scrolls to its list once it has rendered.
+  const openListAt = (section: typeof activeSection, elementId: string) => {
+    setActiveSection(section)
+    window.setTimeout(() => document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
   const sectionStats = activeSection === 'jobs'
     ? jobStats
     : activeSection === 'blogs'
@@ -987,8 +1004,8 @@ export function AdminDashboardPage() {
         <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
           <span><strong>Auto drafts waiting for review:</strong> {aiJobDrafts} job{aiJobDrafts === 1 ? '' : 's'}, {aiBlogDrafts} article{aiBlogDrafts === 1 ? '' : 's'}. Check each one against its official source, add your own description, then publish.</span>
           <span className="flex gap-2">
-            {aiJobDrafts > 0 && <button type="button" onClick={() => setActiveSection('jobs')} className="rounded-lg bg-violet-700 px-3 py-1.5 font-semibold text-white hover:bg-violet-800">Review jobs</button>}
-            {aiBlogDrafts > 0 && <button type="button" onClick={() => setActiveSection('blogs')} className="rounded-lg border border-violet-300 bg-white px-3 py-1.5 font-semibold text-violet-800 hover:bg-violet-100">Review articles</button>}
+            {aiJobDrafts > 0 && <button type="button" onClick={() => { setJobListFilter('drafts'); setJobListSearch(''); setJobListLimit(20); openListAt('jobs', 'admin-job-list') }} className="rounded-lg bg-violet-700 px-3 py-1.5 font-semibold text-white hover:bg-violet-800">Review jobs</button>}
+            {aiBlogDrafts > 0 && <button type="button" onClick={() => openListAt('blogs', 'admin-blog-list')} className="rounded-lg border border-violet-300 bg-white px-3 py-1.5 font-semibold text-violet-800 hover:bg-violet-100">Review articles</button>}
           </span>
         </div>
       )}
@@ -1028,7 +1045,7 @@ export function AdminDashboardPage() {
 
         <div className="min-w-0">
         {activeSection === 'jobs' && <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section id="admin-job-form" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Create & edit</p>
@@ -1188,16 +1205,29 @@ export function AdminDashboardPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Overview</p>
-              <h2 className="mt-2 text-2xl font-black text-slate-900">Recent job posts</h2>
-            </div>
+        <section id="admin-job-list" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="mb-4">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Manage</p>
+            <h2 className="mt-2 text-2xl font-black text-slate-900">Job posts</h2>
           </div>
+          <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Filter jobs">
+            {([
+              ['drafts', 'Auto drafts', jobsList.filter((job) => job.aiGenerated && job.status === 'Draft').length],
+              ['all', 'All', jobsList.length],
+              ['open', 'Open', jobsList.filter((job) => job.status !== 'Draft' && !isJobUnavailable(job, today)).length],
+              ['closed', 'Closed', jobsList.filter((job) => job.status !== 'Draft' && isJobUnavailable(job, today)).length],
+              ['draft-all', 'All drafts', jobsList.filter((job) => job.status === 'Draft').length],
+            ] as const).map(([value, label, count]) => (
+              <button key={value} type="button" role="tab" aria-selected={jobListFilter === value} onClick={() => { setJobListFilter(value); setJobListLimit(20) }} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${jobListFilter === value ? 'border-[#013d2d] bg-[#013d2d] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}>
+                {label} ({count})
+              </button>
+            ))}
+          </div>
+          <input value={jobListSearch} onChange={(event) => { setJobListSearch(event.target.value); setJobListLimit(20) }} placeholder="Search by title or organisation" aria-label="Search jobs" className="mb-4 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-[#005b3f]" />
 
           <div className="space-y-4">
-            {jobsList.slice(0, 6).map((job) => (
+            {visibleAdminJobs.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No jobs match this filter.</p>}
+            {visibleAdminJobs.slice(0, jobListLimit).map((job) => (
               <div key={job.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -1205,7 +1235,7 @@ export function AdminDashboardPage() {
                     <p className="text-sm text-slate-600">{job.department} • {isJobDeadlinePassed(job, today) ? 'Expired' : job.status}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => { setEditingId(job.id); setFormData({ title: job.title, department: job.department, category: job.category, description: job.description, thumbnailUrl: job.thumbnailUrl, officialSourceUrl: job.officialSourceUrl, officialApplyUrl: job.officialApplyUrl, province: job.province, city: job.city, qualification: job.qualification, domicile: job.domicile ?? '', bpsGrade: job.bpsGrade ?? '', employmentType: job.employmentType ?? '', vacancies: String(job.vacancies), deadline: job.deadline, status: job.status, ...getJobOptionalFormValues(job), ...jobSeoFormValues(job, categoriesList) }); setJobAdditionalLinks(job.additionalLinks ?? []); setPreviewMode(false) }} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                    <button onClick={() => { setEditingId(job.id); setFormData({ title: job.title, department: job.department, category: job.category, description: job.description, thumbnailUrl: job.thumbnailUrl, officialSourceUrl: job.officialSourceUrl, officialApplyUrl: job.officialApplyUrl, province: job.province, city: job.city, qualification: job.qualification, domicile: job.domicile ?? '', bpsGrade: job.bpsGrade ?? '', employmentType: job.employmentType ?? '', vacancies: String(job.vacancies), deadline: job.deadline, status: job.status, ...getJobOptionalFormValues(job), ...jobSeoFormValues(job, categoriesList) }); setJobAdditionalLinks(job.additionalLinks ?? []); setPreviewMode(false); openListAt('jobs', 'admin-job-form') }} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
                       <PencilLine className="h-3.5 w-3.5" /> Edit
                     </button>
                     <button onClick={() => handleClose(job.id)} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
@@ -1222,6 +1252,11 @@ export function AdminDashboardPage() {
                 </div>
               </div>
             ))}
+            {visibleAdminJobs.length > jobListLimit && (
+              <button type="button" onClick={() => setJobListLimit((limit) => limit + 20)} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                Show more ({visibleAdminJobs.length - jobListLimit} more)
+              </button>
+            )}
           </div>
         </section>
       </div>}
@@ -1459,7 +1494,7 @@ export function AdminDashboardPage() {
       </section>}
 
       {activeSection === 'blogs' && <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div id="admin-blog-form" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-5">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Blog publishing</p>
             <h2 className="mt-2 text-2xl font-black text-slate-900">{editingBlogId ? 'Edit article' : 'Write an article'}</h2>
@@ -1545,7 +1580,7 @@ export function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div id="admin-blog-list" className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Blog management</p>
           <h2 className="mt-2 text-2xl font-black text-slate-900">Your articles</h2>
           <div className="mt-5 space-y-3">
@@ -1557,7 +1592,7 @@ export function AdminDashboardPage() {
                   <p className="text-sm text-slate-600">{blog.status} · {blog.updatedAt}</p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => { setEditingBlogId(blog.id); setBlogForm({ title: blog.title, excerpt: blog.excerpt, content: blog.content, thumbnailUrl: blog.thumbnailUrl, seoTitle: blog.seoTitle ?? '', seoDescription: blog.seoDescription ?? '', seoKeywords: (blog.seoKeywords ?? []).join(', '), socialLinks: { ...blogFormDefaults.socialLinks, ...blog.socialLinks } }); setBlogAdditionalLinks(blog.additionalLinks ?? []); setBlogRelatedArticleIds((blog.relatedArticleIds ?? []).filter((id) => blogsList.some((candidate) => candidate.id === id && candidate.status === 'Published' && candidate.id !== blog.id))); setBlogStatus(blog.status); setBlogError('') }} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Edit</button>
+                  <button type="button" onClick={() => { setEditingBlogId(blog.id); setBlogForm({ title: blog.title, excerpt: blog.excerpt, content: blog.content, thumbnailUrl: blog.thumbnailUrl, seoTitle: blog.seoTitle ?? '', seoDescription: blog.seoDescription ?? '', seoKeywords: (blog.seoKeywords ?? []).join(', '), socialLinks: { ...blogFormDefaults.socialLinks, ...blog.socialLinks } }); setBlogAdditionalLinks(blog.additionalLinks ?? []); setBlogRelatedArticleIds((blog.relatedArticleIds ?? []).filter((id) => blogsList.some((candidate) => candidate.id === id && candidate.status === 'Published' && candidate.id !== blog.id))); setBlogStatus(blog.status); setBlogError(''); openListAt('blogs', 'admin-blog-form') }} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">Edit</button>
                   <button type="button" onClick={() => saveBlogs((current) => current.filter((item) => item.id !== blog.id))} className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700">Delete</button>
                 </div>
               </article>
