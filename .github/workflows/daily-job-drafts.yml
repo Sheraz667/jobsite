@@ -6,6 +6,7 @@ name: Daily job drafts
 on:
   schedule:
     - cron: '50 2 * * *' # 07:50 Pakistan time (UTC+5)
+    - cron: '50 8 * * *' # 13:50 Pakistan time: second try if NJP did not answer in the morning
   workflow_dispatch:
 
 permissions:

@@ -15,7 +15,8 @@ const maxPagesPerListing = 10
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function getHtml(url) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  // NJP sometimes does not answer data-centre servers at first, so retry with growing pauses.
+  for (let attempt = 1; attempt <= 5; attempt++) {
     try {
       const response = await fetch(url, {
         signal: AbortSignal.timeout(45000),
@@ -24,8 +25,8 @@ async function getHtml(url) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return await response.text()
     } catch (error) {
-      if (attempt === 3) throw new Error(`${url}: ${error.cause?.code ?? error.message}`)
-      await sleep(3000 * attempt)
+      if (attempt === 5) throw new Error(`${url}: ${error.cause?.code ?? error.message}`)
+      await sleep(10000 * attempt)
     }
   }
 }
