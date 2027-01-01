@@ -1,0 +1,31 @@
+# Every morning, find new jobs on the National Jobs Portal and save them as DRAFT jobs in the admin.
+# Free on GitHub Actions; needs the repository secret AI_DRAFTS_TOKEN (same value as the Supabase
+# Vault secret "ai_drafts_token"). Run it by hand from the Actions tab with "Run workflow".
+name: Daily job drafts
+
+on:
+  schedule:
+    - cron: '50 2 * * *' # 07:50 Pakistan time (UTC+5)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-job-drafts
+  cancel-in-progress: false
+
+jobs:
+  njp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find new NJP jobs and save drafts
+        env:
+          AI_DRAFTS_TOKEN: ${{ secrets.AI_DRAFTS_TOKEN }}
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/automation/certs/official-sites-intermediates.pem
+        run: node scripts/job-finder/njp.mjs --limit 15

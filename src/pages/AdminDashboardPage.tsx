@@ -119,7 +119,7 @@ function jobSeoFormValues(job: Job, categories: CategoryDefinition[]) {
 
 // Marks drafts written by the daily Claude task, so they are checked before publishing.
 function AiDraftBadge() {
-  return <span title="Written by the daily AI task. Check the dates and details against the official source before publishing." className="mr-2 inline-flex translate-y-[-2px] items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-violet-800">AI draft</span>
+  return <span title="Added automatically from an official source. Check the dates and details, rewrite the description in your own words, then publish." className="mr-2 inline-flex translate-y-[-2px] items-center rounded-full bg-violet-100 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-violet-800">Auto draft</span>
 }
 
 export function AdminDashboardPage() {
@@ -985,7 +985,7 @@ export function AdminDashboardPage() {
 
       {(aiJobDrafts > 0 || aiBlogDrafts > 0) && (
         <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
-          <span><strong>AI drafts waiting for review:</strong> {aiJobDrafts} job{aiJobDrafts === 1 ? '' : 's'}, {aiBlogDrafts} article{aiBlogDrafts === 1 ? '' : 's'}. Check each one against its official source, then publish.</span>
+          <span><strong>Auto drafts waiting for review:</strong> {aiJobDrafts} job{aiJobDrafts === 1 ? '' : 's'}, {aiBlogDrafts} article{aiBlogDrafts === 1 ? '' : 's'}. Check each one against its official source, add your own description, then publish.</span>
           <span className="flex gap-2">
             {aiJobDrafts > 0 && <button type="button" onClick={() => setActiveSection('jobs')} className="rounded-lg bg-violet-700 px-3 py-1.5 font-semibold text-white hover:bg-violet-800">Review jobs</button>}
             {aiBlogDrafts > 0 && <button type="button" onClick={() => setActiveSection('blogs')} className="rounded-lg border border-violet-300 bg-white px-3 py-1.5 font-semibold text-violet-800 hover:bg-violet-100">Review articles</button>}
