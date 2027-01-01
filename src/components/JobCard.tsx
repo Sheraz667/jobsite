@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCategoriesSnapshot } from '../lib/categoryStore'
 import { isJobDeadlinePassed } from '../lib/jobDeadline'
+import { JobThumbnail } from './JobThumbnail'
+import { hasOwnThumbnail } from '../lib/jobThumbnail'
 import type { Job } from '../types'
 
 interface JobCardProps {
@@ -27,21 +29,30 @@ export function JobCard({ job }: JobCardProps) {
 
   return (
     <article className="job-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-[border-color,box-shadow] duration-200">
-      <div className={`job-image relative ${imageLoaded ? 'is-loaded' : ''}`}>
-        <div className="job-image-skeleton" aria-hidden="true" />
-        <img
-          src={job.thumbnailUrl}
-          alt={job.title}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setImageLoaded(true)}
-          onError={() => setImageLoaded(true)}
-          className="job-image-content h-44 w-full object-cover sm:h-48"
+      {hasOwnThumbnail(job) ? (
+        <div className={`job-image relative ${imageLoaded ? 'is-loaded' : ''}`}>
+          <div className="job-image-skeleton" aria-hidden="true" />
+          <img
+            src={job.thumbnailUrl}
+            alt={job.title}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageLoaded(true)}
+            className="job-image-content h-44 w-full object-cover sm:h-48"
+          />
+          <span className={`absolute left-4 top-4 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[displayStatus] ?? 'bg-slate-200 text-slate-700'}`}>
+            {displayStatus}
+          </span>
+        </div>
+      ) : (
+        <JobThumbnail
+          job={job}
+          categoryName={categoryName}
+          className="h-44 sm:h-48"
+          corner={<span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[displayStatus] ?? 'bg-slate-200 text-slate-700'}`}>{displayStatus}</span>}
         />
-        <span className={`absolute left-4 top-4 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[displayStatus] ?? 'bg-slate-200 text-slate-700'}`}>
-          {displayStatus}
-        </span>
-      </div>
+      )}
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">

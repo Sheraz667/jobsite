@@ -406,7 +406,8 @@ for (const job of data.jobs) {
   const closed = isJobUnavailable(job)
   const category = data.categories.find((item) => item.slug === job.category_slug)
   const area = [job.city, job.province].filter(Boolean).join(', ')
-  const image = normalizeImageUrl(job.thumbnail_url)
+  // The old stock photo counts as no image, so shares fall back to the site logo.
+  const image = String(job.thumbnail_url ?? '').includes('photo-1522202176988-66273c2fd55f') ? '' : normalizeImageUrl(job.thumbnail_url)
   const applyUrl = safeHref(job.official_apply_url)
   const sourceUrl = safeHref(job.official_source_url)
   const details = [

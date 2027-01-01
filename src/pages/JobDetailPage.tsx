@@ -2,6 +2,8 @@ import { ArrowRight, CalendarDays, MapPin, ShieldCheck, Sparkles } from 'lucide-
 import { Link, useParams } from 'react-router-dom'
 import { ContentLinksList } from '../components/ContentLinksList'
 import { ShareButton } from '../components/ShareButton'
+import { JobThumbnail } from '../components/JobThumbnail'
+import { hasOwnThumbnail } from '../lib/jobThumbnail'
 import { useCategories } from '../lib/categoryStore'
 import { isJobDeadlinePassed, isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs, useJobsLoaded } from '../lib/jobStore'
@@ -30,7 +32,7 @@ export function JobDetailPage() {
     description: job?.seoDescription && job.seoDescription !== 'Professional job opening from Pakistan Jobs Portal.'
       ? job.seoDescription
       : defaultJobDescription,
-    image: job?.thumbnailUrl,
+    image: job && hasOwnThumbnail(job) ? job.thumbnailUrl : undefined,
     type: 'article',
     robots: job || !jobsLoaded ? 'index,follow' : 'noindex,follow',
   })
@@ -82,7 +84,9 @@ export function JobDetailPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <article className="space-y-8">
-          <img src={job.thumbnailUrl} alt={job.title} className="max-h-[32rem] w-full rounded-3xl bg-slate-100 object-contain shadow-lg" />
+          {hasOwnThumbnail(job)
+            ? <img src={job.thumbnailUrl} alt={job.title} className="max-h-[32rem] w-full rounded-3xl bg-slate-100 object-contain shadow-lg" />
+            : <JobThumbnail job={job} categoryName={categoryName} size="large" className="aspect-[16/9] w-full rounded-3xl shadow-lg" />}
 
           <section>
             <h2 className="mb-4 text-2xl font-black text-slate-900">Job description</h2>

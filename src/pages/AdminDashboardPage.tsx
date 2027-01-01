@@ -738,7 +738,8 @@ export function AdminDashboardPage() {
       startDate: new Date().toISOString().slice(0, 10),
       deadline: formData.deadline,
       status,
-      thumbnailUrl: normalizeImageUrl(formData.thumbnailUrl) || 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=640&q=60',
+      // Empty means the designed thumbnail (title, organisation, last date) is shown instead.
+      thumbnailUrl: normalizeImageUrl(formData.thumbnailUrl),
       advertisementUrl,
       officialApplyUrl: formData.officialApplyUrl,
       officialSourceUrl: formData.officialSourceUrl,
