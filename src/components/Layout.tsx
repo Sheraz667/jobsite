@@ -241,7 +241,7 @@ export function Layout() {
               </div>
             </div>
             <p className="max-w-md text-xs leading-5 text-emerald-50/80 lg:text-sm lg:leading-6">
-              We are an independent job information and updates website. We are not affiliated with any government department, recruitment agency, or official hiring authority.
+              We are an independent job information and updates website, not a government body. We share information from official sources for public awareness only and are not affiliated with any government department, recruitment agency or hiring authority.
             </p>
           </div>
 

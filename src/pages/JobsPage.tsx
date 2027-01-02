@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { pakistanProvinces } from '../lib/provinces'
 import { JobCard } from '../components/JobCard'
+import { PublicInfoNotice } from '../components/PublicInfoNotice'
 import { useCategories } from '../lib/categoryStore'
 import { isJobUnavailable } from '../lib/jobDeadline'
 import { useJobs } from '../lib/jobStore'
@@ -96,6 +97,8 @@ export function JobsPage() {
           ))}
         </div>
       </div>
+
+      <PublicInfoNotice variant="compact" className="mb-6" />
 
       {filteredJobs.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">

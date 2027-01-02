@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { JobCard } from '../components/JobCard'
+import { PublicInfoNotice } from '../components/PublicInfoNotice'
 import { PageLoading } from '../components/PageLoading'
 import { categoryPath } from '../lib/categoryPath'
 import { useCategories, useCategoriesLoaded } from '../lib/categoryStore'
@@ -47,6 +48,8 @@ export function CategoryPage() {
           </Link>
         </div>
       </div>
+
+      <PublicInfoNotice variant="compact" className="mb-6" />
 
       {publicJobs.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

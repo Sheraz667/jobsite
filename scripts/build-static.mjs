@@ -226,7 +226,7 @@ function shell(main) {
         <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">${main}</main>
         <footer class="bg-[#013d2d] px-4 py-8 text-sm text-emerald-50">
           <div class="mx-auto max-w-7xl">
-            <p class="max-w-2xl">We are an independent job information and updates website. We are not affiliated with any government department, recruitment agency, or official hiring authority.</p>
+            <p class="max-w-2xl">We are an independent job information and updates website, not a government body. We share information from official sources for public awareness only and are not affiliated with any government department, recruitment agency or hiring authority.</p>
             <nav aria-label="Footer navigation" class="mt-4 flex flex-wrap gap-x-4 gap-y-2">${linkList(footerLinks, 'hover:underline')}</nav>
             <p class="mt-4 text-emerald-100/80">&copy; ${new Date().getFullYear()} ${siteName}. All rights reserved.</p>
           </div>
@@ -269,6 +269,14 @@ const pages = new Map()
 function addPage(options) {
   pages.set(options.route, renderPage(options))
 }
+
+// Disclaimer shown on job, admission and result pages (same message as src/components/PublicInfoNotice.tsx).
+const publicNotice = `
+          <aside class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
+            <p class="font-bold">Please note</p>
+            <p class="mt-1">PakJobInfo is an independent website, not a government department, and is not linked to any recruiting organisation. We share information taken from official sources for public awareness only. We do not recruit or charge anyone. Check the official notice and apply only through the official link.</p>
+            <p lang="ur" dir="rtl" class="mt-2">یہ سرکاری ویب سائٹ نہیں ہے۔ ہم صرف سرکاری ذرائع سے لی گئی معلومات عوامی آگاہی کے لیے شائع کرتے ہیں۔ درخواست ہمیشہ سرکاری لنک سے دیں اور کسی کو نوکری کے لیے پیسے نہ دیں۔</p>
+          </aside>`
 
 const heading = (eyebrow, title, intro = '') => `
           <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#005b3f]">${escapeHtml(eyebrow)}</p>
@@ -369,6 +377,7 @@ for (const [kind, copy] of Object.entries(updateCopy)) {
     description: copy.description,
     main: `
           ${heading(copy.heading, copy.title, copy.description)}
+          ${publicNotice}
           ${updates.length ? updates.map((item) => `
           <article class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
             <h2 class="text-xl font-bold text-slate-900">${escapeHtml(item.title)}</h2>
@@ -450,6 +459,7 @@ for (const job of data.jobs) {
           <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#005b3f]">${escapeHtml(category?.name ?? 'Jobs')}</p>
           <h1 class="mt-2 text-3xl font-black text-slate-900">${escapeHtml(job.title)}</h1>
           <p class="mt-2 text-lg text-slate-600">${escapeHtml(job.department)}</p>
+          ${publicNotice}
           ${closed ? '<p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">This job is closed. The application deadline has passed.</p>' : ''}
           <h2 class="mt-8 text-2xl font-black text-slate-900">Job description</h2>
           <div class="rich-article mt-3 leading-7 text-slate-700">${sanitizeRichText(job.description)}</div>

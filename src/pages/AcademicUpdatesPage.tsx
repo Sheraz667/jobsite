@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { ArrowUpRight, CalendarDays, FileCheck2, Image as ImageIcon, Landmark } from 'lucide-react'
 import { ContentLinksList } from '../components/ContentLinksList'
+import { PublicInfoNotice } from '../components/PublicInfoNotice'
 import { ShareButton } from '../components/ShareButton'
 import { normalizeImageUrl } from '../lib/imageUrl'
 import { safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
@@ -54,6 +55,7 @@ export function AcademicUpdatesPage({ kind }: AcademicUpdatesPageProps) {
         <h1 className="mt-2 text-3xl font-black text-slate-950">{copy.title}</h1>
         <p className="mt-2 max-w-3xl leading-6 text-slate-600">{copy.description}</p>
       </header>
+      <PublicInfoNotice className="mb-8" />
 
       {updates.length ? (
         <div className="divide-y divide-slate-200">

@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentLinksList } from '../components/ContentLinksList'
+import { PublicInfoNotice } from '../components/PublicInfoNotice'
 import { ShareButton } from '../components/ShareButton'
 import { JobThumbnail } from '../components/JobThumbnail'
 import { hasOwnThumbnail } from '../lib/jobThumbnail'
@@ -114,6 +115,7 @@ export function JobDetailPage() {
         </article>
 
         <aside className="order-first space-y-6 lg:order-none">
+          <PublicInfoNotice />
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 text-xl font-black text-slate-900">Job details</h3>
             <div className="space-y-3 text-sm text-slate-700">

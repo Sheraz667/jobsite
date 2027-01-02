@@ -128,9 +128,11 @@ export const staticPages: ManagedPage[] = [
   {
     slug: 'disclaimer',
     title: 'Disclaimer',
-    intro: `<p>PakJobInfo is an independent job information and updates website. We are not affiliated with, endorsed by, or acting on behalf of any government department, public service commission, testing service, university, recruitment agency or employer.</p>
+    intro: `<p>PakJobInfo is an independent job information and updates website. <strong>We are not a government website</strong>, and we are not affiliated with, endorsed by, or acting on behalf of any government department, public service commission, testing service, university, recruitment agency or employer.</p>
+<h2>Public awareness only</h2>
+<p>We publish job, admission and result information <strong>for public awareness only</strong>, so that job seekers and students can find opportunities in one place. Every listing points to the official source, and the official notice is always the final authority.</p>
 <h2>Source of information</h2>
-<p>Job, admission and result information on this website is collected from publicly available advertisements, newspapers and the official websites of the organisations concerned. We summarise that information and link to the original source wherever possible.</p>
+<p>Job, admission and result information on this website is collected from publicly available advertisements and the official websites of the organisations concerned, such as the National Jobs Portal (njp.gov.pk), public service commissions and universities. Some listings are gathered automatically from these official sources and are then reviewed and written up by our editors before they are published. We summarise the facts in our own words and link to the original source.</p>
 <h2>Verify before you apply</h2>
 <p>Deadlines, eligibility criteria, fees and other details can change after publication. Before applying, paying any fee or travelling for a test or interview, always confirm the details in the official advertisement or on the organisation's official website. The official notice always takes priority over any summary on this website.</p>
 <h2>No fees, no recruitment</h2>
