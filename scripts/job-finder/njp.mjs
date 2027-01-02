@@ -12,11 +12,13 @@ const dryRun = args.includes('--dry-run')
 const limit = Number(args[args.indexOf('--limit') + 1]) || 15
 const listingPages = ['https://njp.gov.pk/jobs/live', 'https://njp.gov.pk/jobs/balochistan']
 const maxPagesPerListing = 10
+// Runs every two hours, so a few quick tries per run are enough.
+const attempts = 3
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function getHtml(url) {
   // NJP sometimes does not answer data-centre servers at first, so retry with growing pauses.
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const response = await fetch(url, {
         signal: AbortSignal.timeout(45000),
@@ -25,7 +27,7 @@ async function getHtml(url) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return await response.text()
     } catch (error) {
-      if (attempt === 5) throw new Error(`${url}: ${error.cause?.code ?? error.message}`)
+      if (attempt === attempts) throw new Error(`${url}: ${error.cause?.code ?? error.message}`)
       await sleep(10000 * attempt)
     }
   }
@@ -160,7 +162,18 @@ const minimumDeadline = new Date(Date.now() + 5 * 3600_000 + 86_400_000).toISOSt
 const jobUrls = new Set()
 for (const listing of listingPages) {
   for (let page = 1; page <= maxPagesPerListing; page++) {
-    const html = await getHtml(page === 1 ? listing : `${listing}?page=${page}`)
+    let html
+    try {
+      html = await getHtml(page === 1 ? listing : `${listing}?page=${page}`)
+    } catch (error) {
+      // NJP often ignores cloud servers for a while. Stop quietly; the next scheduled run retries.
+      if (jobUrls.size === 0 && listing === listingPages[0]) {
+        console.log(`NJP did not answer this time (${error.message}). The next run will try again.`)
+        process.exit(0)
+      }
+      console.log(`Skipping ${listing} page ${page}: ${error.message}`)
+      break
+    }
     const before = jobUrls.size
     for (const match of html.matchAll(/https?:\/\/njp\.gov\.pk\/jobs\/(\d+)\b/g)) jobUrls.add(`https://njp.gov.pk/jobs/${match[1]}`)
     if (jobUrls.size === before) break

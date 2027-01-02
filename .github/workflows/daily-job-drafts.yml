@@ -1,16 +1,20 @@
-# Every morning, find new jobs on the National Jobs Portal and save them as DRAFT jobs in the admin.
-# Free on GitHub Actions; needs the repository secret AI_DRAFTS_TOKEN (same value as the Supabase
-# Vault secret "ai_drafts_token"). Run it by hand from the Actions tab with "Run workflow".
+# Finds new jobs on the National Jobs Portal and saves them as DRAFT jobs in the admin.
+# Free on GitHub Actions (public repository); needs the repository secret AI_DRAFTS_TOKEN (same
+# value as the Supabase Vault secret "ai_drafts_token"). Run it by hand from the Actions tab with
+# "Run workflow".
+#
+# NJP answers GitHub's servers only some of the time, so this runs every two hours; a run that
+# gets no answer ends quietly and duplicates are skipped, so only new jobs are added.
 name: Daily job drafts
 
 on:
   schedule:
-    - cron: '50 2 * * *' # 07:50 Pakistan time (UTC+5)
-    - cron: '50 8 * * *' # 13:50 Pakistan time: second try if NJP did not answer in the morning
+    - cron: '50 1-17/2 * * *' # 06:50 to 22:50 Pakistan time (UTC+5), every two hours
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write # lets the keep-alive step below re-enable this workflow
 
 concurrency:
   group: daily-job-drafts
@@ -30,3 +34,10 @@ jobs:
           AI_DRAFTS_TOKEN: ${{ secrets.AI_DRAFTS_TOKEN }}
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/automation/certs/official-sites-intermediates.pem
         run: node scripts/job-finder/njp.mjs --limit 15
+      # GitHub pauses scheduled workflows in repositories with no activity for 60 days.
+      # Re-enabling the workflow through the API keeps it running without extra commits.
+      - name: Keep the schedule active
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-job-drafts.yml/enable" || true
