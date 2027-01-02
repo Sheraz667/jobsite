@@ -31,7 +31,8 @@ function handleStorage(event: StorageEvent) {
 }
 
 if (typeof window !== 'undefined') window.addEventListener('storage', handleStorage)
-if (isSupabaseConfigured) void reloadSponsors()
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const sponsorsReady: Promise<void> = isSupabaseConfigured ? reloadSponsors().then(() => undefined) : Promise.resolve()
 
 export function useSponsors() {
   return useSyncExternalStore(

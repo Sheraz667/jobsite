@@ -35,9 +35,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', handleStorage)
 }
 
-if (isSupabaseConfigured) {
-  void reloadBlogs()
-}
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const blogsReady: Promise<void> = isSupabaseConfigured ? reloadBlogs() : Promise.resolve()
 
 export async function reloadBlogs() {
   if (!isSupabaseConfigured) return

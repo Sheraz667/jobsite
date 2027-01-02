@@ -69,4 +69,5 @@ export async function savePage(page: ManagedPage): Promise<string | null> {
   return null
 }
 
-if (isSupabaseConfigured) void reloadPages()
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const pagesReady: Promise<void> = isSupabaseConfigured ? reloadPages().then(() => undefined) : Promise.resolve()

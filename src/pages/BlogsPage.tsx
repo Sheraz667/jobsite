@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowRight, BookOpenText } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useBlogs } from '../lib/blogStore'
@@ -22,7 +23,7 @@ export function BlogsPage() {
           {articles.map((article) => (
             <article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
               <Link to={`/blogs/${article.slug}/`} className="block">
-                <img src={article.thumbnailUrl} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
+                <img src={sizedImageUrl(article.thumbnailUrl, 640)} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#005b3f]">{article.createdAt}</p>
                   <h2 className="mt-2 text-xl font-bold text-slate-900">{article.title}</h2>

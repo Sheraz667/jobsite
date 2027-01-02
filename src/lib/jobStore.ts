@@ -116,9 +116,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', handleStorage)
 }
 
-if (isSupabaseConfigured) {
-  void reloadJobs()
-}
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const jobsReady: Promise<void> = isSupabaseConfigured ? reloadJobs() : Promise.resolve()
 
 export function getJobsSnapshot() {
   return jobsSnapshot

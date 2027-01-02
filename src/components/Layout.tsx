@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ChevronDown, ExternalLink, LayoutDashboard, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -202,7 +203,7 @@ export function Layout() {
                 {sponsors.map((sponsor) => (
                   <article key={sponsor.id} className="sponsor-color-ring flex h-full flex-col gap-4 rounded-2xl border border-transparent bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
                     <a href={safeHref(sponsor.destinationUrl) || undefined} target="_blank" rel="sponsored noopener noreferrer" className="group flex min-w-0 items-center gap-4">
-                      <img src={sponsor.thumbnailUrl} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-xl bg-slate-50 object-cover" />
+                      <img src={sizedImageUrl(sponsor.thumbnailUrl, 200)} alt="" loading="lazy" className="h-24 w-24 shrink-0 rounded-xl bg-slate-50 object-cover" />
                       <span className="min-w-0">
                         <span className="block truncate font-bold text-slate-900">{sponsor.name}</span>
                         <span className="mt-2 block text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700">Sponsored · Visit</span>

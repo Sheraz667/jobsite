@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowRight, CalendarDays, FileCheck2, GraduationCap } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
@@ -20,7 +21,7 @@ function UpdateRow({ item, path }: { item: AcademicUpdate; path: string }) {
         to={`${path}#update-${encodeURIComponent(item.id)}`}
         className="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-emerald-50/80"
       >
-        <FadeImage src={item.thumbnailUrl} className="aspect-square w-16 shrink-0 rounded-xl" />
+        <FadeImage src={sizedImageUrl(item.thumbnailUrl, 200)} className="aspect-square w-16 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           {item.department && <p className="truncate text-xs font-semibold text-[#005b3f]">{item.department}</p>}
           <h4 className="mt-0.5 line-clamp-2 font-bold leading-snug text-slate-900">{item.title}</h4>

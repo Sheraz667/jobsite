@@ -33,7 +33,8 @@ if (typeof window !== 'undefined') {
   })
 }
 
-if (isSupabaseConfigured) void reloadCategories()
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const categoriesReady: Promise<void> = isSupabaseConfigured ? reloadCategories().then(() => undefined) : Promise.resolve()
 
 export function useCategories() {
   return useSyncExternalStore(

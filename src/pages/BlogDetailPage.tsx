@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowLeft, CalendarDays, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentLinksList } from '../components/ContentLinksList'
@@ -38,7 +39,7 @@ export function BlogDetailPage() {
         </div>
         <div className="rich-article mt-4 text-lg leading-8 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.excerpt, { allowLinks: false }) }} />
       </header>
-      <img src={article.thumbnailUrl} alt="" className="mt-8 max-h-[32rem] w-full rounded-2xl bg-slate-100 object-contain" />
+      <img src={sizedImageUrl(article.thumbnailUrl, 1000)} alt="" className="mt-8 max-h-[32rem] w-full rounded-2xl bg-slate-100 object-contain" />
       <div className="rich-article mt-8 text-base leading-8 text-slate-700" dangerouslySetInnerHTML={{ __html: sanitizeRichText(article.content) }} />
       <ContentLinksList links={article.additionalLinks} />
       {relatedArticles.length > 0 && (
@@ -47,7 +48,7 @@ export function BlogDetailPage() {
           <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {relatedArticles.map((relatedArticle) => (
               <Link key={relatedArticle.id} to={`/blogs/${relatedArticle.slug}/`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                <img src={relatedArticle.thumbnailUrl} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
+                <img src={sizedImageUrl(relatedArticle.thumbnailUrl, 640)} alt="" loading="lazy" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
                 <div className="p-4">
                   <h3 className="font-bold text-slate-900">{relatedArticle.title}</h3>
                   <div className="rich-article rich-preview mt-2 line-clamp-3 text-sm leading-6 text-slate-600" dangerouslySetInnerHTML={{ __html: sanitizeRichText(relatedArticle.excerpt, { allowLinks: false }) }} />

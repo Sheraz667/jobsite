@@ -106,4 +106,5 @@ export async function saveFooterLinks(nextLinks: FooterLinkItem[]): Promise<stri
   return null
 }
 
-if (isSupabaseConfigured) void reloadFooterLinks()
+// Settles when the first load has finished (or failed); main.tsx waits for it before rendering.
+export const footerLinksReady: Promise<void> = isSupabaseConfigured ? reloadFooterLinks().then(() => undefined) : Promise.resolve()

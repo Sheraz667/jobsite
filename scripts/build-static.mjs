@@ -217,7 +217,7 @@ const linkList = (links, className) => links.map(([href, label]) => `<a href="${
 function shell(main) {
   return `
       <div class="min-h-screen bg-slate-50 text-slate-800">
-        <header class="mx-3 mt-3 rounded-[1.5rem] bg-[#012b20] px-4 py-4 text-white sm:mx-5 lg:mx-8">
+        <header class="mx-3 rounded-[1.5rem] bg-[#012b20] px-4 py-4 text-white sm:mx-5 lg:mx-8">
           <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2">
             <a href="/" class="mr-4 text-xl font-black">${siteName}</a>
             <nav aria-label="Main navigation" class="flex flex-wrap gap-x-3 gap-y-1 text-sm">${linkList(navLinks, 'text-emerald-50 hover:underline')}</nav>

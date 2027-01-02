@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowRight, BookOpenText, CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FadeImage } from './FadeImage'
@@ -20,7 +21,7 @@ function FeaturedArticle({ article }: { article: BlogArticle }) {
       to={`/blogs/${article.slug}/`}
       className="reveal group grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl lg:grid-cols-[1.1fr_0.9fr]"
     >
-      <FadeImage src={article.thumbnailUrl} eager className="aspect-[16/10] lg:aspect-auto lg:min-h-[20rem]" />
+      <FadeImage src={sizedImageUrl(article.thumbnailUrl, 960)} eager className="aspect-[16/10] lg:aspect-auto lg:min-h-[20rem]" />
       <div className="flex flex-col justify-center p-6 sm:p-8">
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#f7d154]/30 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#013d2d]">Latest guide</span>
         <h3 className="mt-4 text-2xl font-black leading-tight text-slate-900 sm:text-3xl">{article.title}</h3>
@@ -42,7 +43,7 @@ function ArticleCard({ article }: { article: BlogArticle }) {
       to={`/blogs/${article.slug}/`}
       className="reveal group flex gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:flex-col sm:gap-0 sm:p-0"
     >
-      <FadeImage src={article.thumbnailUrl} className="aspect-square w-24 shrink-0 rounded-xl sm:aspect-[16/10] sm:w-full sm:rounded-none" />
+      <FadeImage src={sizedImageUrl(article.thumbnailUrl, 640)} className="aspect-square w-24 shrink-0 rounded-xl sm:aspect-[16/10] sm:w-full sm:rounded-none" />
       <div className="flex min-w-0 flex-1 flex-col sm:p-5">
         <span className="text-xs font-semibold text-[#005b3f]">{article.createdAt}</span>
         <h3 className="mt-1 line-clamp-3 font-bold leading-snug text-slate-900 sm:mt-2 sm:text-lg">{article.title}</h3>

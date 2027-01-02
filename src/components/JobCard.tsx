@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowRight, BriefcaseBusiness, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -33,7 +34,7 @@ export function JobCard({ job }: JobCardProps) {
         <div className={`job-image relative ${imageLoaded ? 'is-loaded' : ''}`}>
           <div className="job-image-skeleton" aria-hidden="true" />
           <img
-            src={job.thumbnailUrl}
+            src={sizedImageUrl(job.thumbnailUrl, 640)}
             alt={job.title}
             loading="lazy"
             decoding="async"

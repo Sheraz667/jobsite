@@ -1,18 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { HomePage } from './pages/HomePage'
 
-const AcademicUpdatesPage = lazy(() => import('./pages/AcademicUpdatesPage').then((module) => ({ default: module.AcademicUpdatesPage })))
-const BlogDetailPage = lazy(() => import('./pages/BlogDetailPage').then((module) => ({ default: module.BlogDetailPage })))
-const BlogsPage = lazy(() => import('./pages/BlogsPage').then((module) => ({ default: module.BlogsPage })))
-const CategoryPage = lazy(() => import('./pages/CategoryPage').then((module) => ({ default: module.CategoryPage })))
-const JobDetailPage = lazy(() => import('./pages/JobDetailPage').then((module) => ({ default: module.JobDetailPage })))
-const JobsPage = lazy(() => import('./pages/JobsPage').then((module) => ({ default: module.JobsPage })))
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
-const StaticPage = lazy(() => import('./pages/StaticPage').then((module) => ({ default: module.StaticPage })))
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
+import { AcademicUpdatesPage, AdminDashboardPage, BlogDetailPage, BlogsPage, CategoryPage, JobDetailPage, JobsPage, NotFoundPage, StaticPage } from './lazyPages'
 
 function PageSuspense({ children }: { children: ReactNode }) {
   return (

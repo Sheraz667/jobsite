@@ -3,7 +3,7 @@ import { ArrowUpRight, CalendarDays, FileCheck2, Image as ImageIcon, Landmark } 
 import { ContentLinksList } from '../components/ContentLinksList'
 import { PublicInfoNotice } from '../components/PublicInfoNotice'
 import { ShareButton } from '../components/ShareButton'
-import { normalizeImageUrl } from '../lib/imageUrl'
+import { normalizeImageUrl, sizedImageUrl } from '../lib/imageUrl'
 import { safeHref, sanitizeRichText } from '../lib/sanitizeRichText'
 import { sortByNewest } from '../lib/sortByNewest'
 import { usePageMeta } from '../lib/usePageMeta'
@@ -67,7 +67,7 @@ export function AcademicUpdatesPage({ kind }: AcademicUpdatesPageProps) {
             return (
               <article id={anchorId} key={item.id} className="grid gap-4 py-6 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-center">
                 <div className="flex aspect-square w-24 items-center justify-center overflow-hidden rounded-xl bg-slate-100 text-slate-400 sm:w-24">
-                  {item.thumbnailUrl ? <img src={normalizeImageUrl(item.thumbnailUrl)} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageIcon className="size-6" />}
+                  {item.thumbnailUrl ? <img src={sizedImageUrl(normalizeImageUrl(item.thumbnailUrl), 240)} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageIcon className="size-6" />}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">

@@ -12,16 +12,33 @@
         }
       })();
     </script>
-    <!-- Google Tag Manager -->
+    <!-- Google Tag Manager, loaded after the page is usable: on the first scroll, tap, click or key,
+         or 4 seconds after load, whichever comes first (it is 180 KB and not needed to show the page). -->
     <script>
-      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer','GTM-5VZRH7KB');
+      (function (w, d) {
+        w.dataLayer = w.dataLayer || [];
+        var loaded = false;
+        var events = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          events.forEach(function (name) { w.removeEventListener(name, loadGtm); });
+          w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var script = d.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5VZRH7KB';
+          d.head.appendChild(script);
+        }
+        events.forEach(function (name) { w.addEventListener(name, loadGtm, { once: true, passive: true }); });
+        w.addEventListener('load', function () { setTimeout(loadGtm, 4000); });
+      })(window, document);
     </script>
     <!-- End Google Tag Manager -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Open connections early: page data (Supabase) and article images (Google Drive). -->
+    <link rel="preconnect" href="https://ovapiwplnswxugfhvfol.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+    <link rel="dns-prefetch" href="https://drive.google.com" />
     <meta name="description" content="Find latest government and private jobs in Pakistan, plus admissions, exam results and internships. Check eligibility, deadlines and official application links." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="theme-color" content="#013d2d" />

@@ -1,3 +1,4 @@
+import { sizedImageUrl } from '../lib/imageUrl'
 import { ArrowRight, CalendarDays, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { ContentLinksList } from '../components/ContentLinksList'
@@ -86,7 +87,7 @@ export function JobDetailPage() {
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <article className="space-y-8">
           {hasOwnThumbnail(job)
-            ? <img src={job.thumbnailUrl} alt={job.title} className="max-h-[32rem] w-full rounded-3xl bg-slate-100 object-contain shadow-lg" />
+            ? <img src={sizedImageUrl(job.thumbnailUrl, 1000)} alt={job.title} className="max-h-[32rem] w-full rounded-3xl bg-slate-100 object-contain shadow-lg" />
             : <JobThumbnail job={job} categoryName={categoryName} size="large" className="aspect-[16/9] w-full rounded-3xl shadow-lg" />}
 
           <section>

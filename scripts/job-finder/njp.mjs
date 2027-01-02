@@ -141,7 +141,6 @@ const token = dryRun ? '' : requireToken()
 const existing = dryRun ? { jobs: [], categories: [{ slug: 'government' }] } : await rpc('ai_existing_content', { token })
 const knownSources = new Set(existing.jobs.map((job) => job.source).filter(Boolean))
 const categorySlug = existing.categories.find((category) => category.slug.startsWith('government'))?.slug ?? existing.categories[0]?.slug ?? ''
-const today = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10) // Pakistan date
 const minimumDeadline = new Date(Date.now() + 5 * 3600_000 + 86_400_000).toISOString().slice(0, 10) // tomorrow
 
 const jobUrls = new Set()
