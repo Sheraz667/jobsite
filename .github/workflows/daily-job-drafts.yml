@@ -3,13 +3,13 @@
 # value as the Supabase Vault secret "ai_drafts_token"). Run it by hand from the Actions tab with
 # "Run workflow".
 #
-# NJP answers GitHub's servers only some of the time, so this runs every two hours; a run that
+# NJP answers GitHub's servers only some of the time, so this runs every hour; a run that
 # gets no answer ends quietly and duplicates are skipped, so only new jobs are added.
 name: Daily job drafts
 
 on:
   schedule:
-    - cron: '50 1-17/2 * * *' # 06:50 to 22:50 Pakistan time (UTC+5), every two hours
+    - cron: '50 1-18 * * *' # every hour from 06:50 to 23:50 Pakistan time (UTC+5)
   workflow_dispatch:
 
 permissions:
