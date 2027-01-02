@@ -155,6 +155,7 @@ const existing = dryRun ? { jobs: [], categories: [{ slug: 'government' }] } : a
 const knownSources = new Set(existing.jobs.map((job) => job.source).filter(Boolean))
 const categorySlug = existing.categories.find((category) => category.slug.startsWith('government'))?.slug ?? existing.categories[0]?.slug ?? ''
 const today = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10) // Pakistan date
+const minimumDeadline = new Date(Date.now() + 5 * 3600_000 + 86_400_000).toISOString().slice(0, 10) // tomorrow
 
 const jobUrls = new Set()
 for (const listing of listingPages) {
@@ -176,7 +177,8 @@ for (const url of newest) {
     const job = parseJob(await getHtml(url), url)
     if (!job.title || !job.employer) { report.skipped.push(`${url}: could not read title/employer`); continue }
     if (!job.deadline) { report.skipped.push(`${job.title}: no deadline on the page`); continue }
-    if (job.deadline <= today) { report.skipped.push(`${job.title}: closes ${job.deadline}`); continue }
+    // Leave out jobs closing within two days: they would close before they can be reviewed.
+    if (job.deadline <= minimumDeadline) { report.skipped.push(`${job.title}: closes ${job.deadline}`); continue }
     const draft = toDraft(job, categorySlug)
     if (dryRun && args.includes('--show') && !report.created.length) console.log(JSON.stringify(draft, null, 2))
     if (dryRun) { report.created.push(`${draft.title} | ${draft.department} | ${draft.deadline} | ${draft.slug}`); continue }
