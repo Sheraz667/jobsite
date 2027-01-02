@@ -1,4 +1,5 @@
-# Finds new jobs on the National Jobs Portal and saves them as DRAFT jobs in the admin.
+# Finds new jobs on the National Jobs Portal, and new FPSC/SPSC recruitment advertisements, and
+# saves them as DRAFT jobs in the admin.
 # Free on GitHub Actions (public repository); needs the repository secret AI_DRAFTS_TOKEN (same
 # value as the Supabase Vault secret "ai_drafts_token"). Run it by hand from the Actions tab with
 # "Run workflow".
@@ -34,6 +35,12 @@ jobs:
           AI_DRAFTS_TOKEN: ${{ secrets.AI_DRAFTS_TOKEN }}
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/automation/certs/official-sites-intermediates.pem
         run: node scripts/job-finder/njp.mjs --limit 15
+      - name: Check FPSC and SPSC for new advertisements
+        if: always()
+        continue-on-error: true
+        env:
+          AI_DRAFTS_TOKEN: ${{ secrets.AI_DRAFTS_TOKEN }}
+        run: node scripts/job-finder/advertisements.mjs
       # GitHub pauses scheduled workflows in repositories with no activity for 60 days.
       # Re-enabling the workflow through the API keeps it running without extra commits.
       - name: Keep the schedule active
