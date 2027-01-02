@@ -15,11 +15,15 @@ export function normalizeImageUrl(value: string) {
     return ''
   }
 }
-// Asks Google Drive / Googleusercontent for an image no wider than `width` pixels. Other images are
-// returned unchanged. A 1200px Drive image can weigh over 1 MB; a 640px card copy is about 10x lighter.
+// Asks Google Drive / Googleusercontent for a WebP copy no wider than `width` pixels (capped at 720:
+// at larger sizes Google tends to serve the original, which for a Drive PNG can be 0.5-1.3 MB, while
+// a 640-720px WebP copy is about 50-70 KB). Other images are returned unchanged.
+const maxGoogleWidth = 720
+
 export function sizedImageUrl(value: string, width: number) {
   if (!value) return value
-  if (/^https:\/\/drive\.google\.com\/thumbnail\?/.test(value)) return value.replace(/([?&]sz=)w\d+/, `$1w${width}`)
-  if (/^https:\/\/lh\d\.googleusercontent\.com\//.test(value)) return value.replace(/=w\d+(-h\d+)?(-[a-z]+)*$/, '') + `=w${width}`
+  const size = `w${Math.min(width, maxGoogleWidth)}-rw`
+  if (/^https:\/\/drive\.google\.com\/thumbnail\?/.test(value)) return value.replace(/([?&]sz=)[^&]*/, `$1${size}`)
+  if (/^https:\/\/lh\d\.googleusercontent\.com\//.test(value)) return value.replace(/=[whs]\d+[^/]*$/, '') + `=${size}`
   return value
 }
